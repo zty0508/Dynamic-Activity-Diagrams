@@ -1,0 +1,39 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T195221Z-B143040009-3a8fc6db03",
+  "event_type": "integration_result",
+  "group_id": "P",
+  "person_id": "B143040009",
+  "created_at": "2026-12-03T19:52:21.676478Z",
+  "related_events": [
+    "E-20261203T194915Z-B143245027-c8538e5173"
+  ],
+  "change_id": "C-B143245027-14c7b82aa0",
+  "target_branch": "people/B143040009/work",
+  "result": "success",
+  "merge_commit": "bd1379af8a2a33c0bb222b00593e65d190afd65a",
+  "conflicts": [],
+  "conflict_resolution_summary": "Git 合併無文字衝突。已核對非協作紀錄的檔案與提案快照相同，並確認 main 的 Node 驗證設定及重現腳本語法。",
+  "verification": {
+    "build": "not_applicable",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "已核對合併後的比較報告與重現腳本和審查通過的新版一致。報告標明量測與重現各自的提交，並區分兩版網頁排版結果和未重跑的 B 版 Python 排版器。",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test"
+        ],
+        "exit_code": 0,
+        "stdout": "TAP version 13\n# Subtest: node creation, movement, deletion and attached edges keep stable IDs\nok 1 - node creation, movement, deletion and attached edges keep stable IDs\n  ---\n  duration_ms: 2.883792\n  ...\n# Subtest: resizing and reordering lanes preserve local node coordinates and edge anchors\nok 2 - resizing and reordering lanes preserve local node coordinates and edge anchors\n  ---\n  duration_ms: 1.84\n  ...\n# Subtest: segment changes preserve endpoints and keep explicit waypoints removable\nok 3 - segment changes preserve endpoints and keep explicit waypoints removable\n  ---\n  duration_ms: 0.659042\n  ...\n# Subtest: undo and redo restore exact previous arrangements and discard a branched redo\nok 4 - undo and redo restore exact previous arrangements and discard a branched redo\n  ---\n  duration_ms: 0.245833\n  ...\n# Subtest: save, open, and JSON round trip retain manual routes, dimensions and metadata exactly\nok 5 - save, open, and JSON round trip retain manual routes, dimensions and metadata exactly\n  ---\n  duration_ms: 8.954375\n  ...\n# Subtest: layout-less graph imports invoke layout once and preserve semantics\nok 6 - layout-less graph imports invoke layout once and preserve semantics\n  ---\n  duration_ms: 30.2845\n  ...\n# Subtest: saving and reopening a manually edited stress layout restores exact positions and route points\nok 7 - saving and reopening a manually edited stress layout restores exact positions and route points\n  ---\n  duration_ms: 457.146833\n  ...\n# Subtest: malformed and partial diagrams surface validation errors\nok 8 - malformed and partial diagrams surface validation errors\n  ---\n  duration_ms: 0.613541\n  ...\n# Subtest: sequence: validity, topology, membership, routing and determinism\nok 9 - sequence: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 13.588041\n  ...\n# Subtest: branch: validity, topology, membership, routing and determinism\nok 10 - branch: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 16.879417\n  ...\n# Subtest: parallel: validity, topology, membership, routing and determinism\nok 11 - parallel: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 13.062667\n  ...\n# Subtest: loop: validity, topology, membership, routing and determinism\nok 12 - loop: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 6.633834\n  ...\n# Subtest: fulfillment: validity, topology, membership, routing and determinism\nok 13 - fulfillment: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 27.775667\n  ...\n# Subtest: incident: validity, topology, membership, routing and determinism\nok 14 - incident: validity, topology, membership, routing and determinism\n  ---\n  duration_ms: 83.067667\n  ...\n# Subtest: five stress fixtures cover the intended graph sizes and control-flow structures\nok 15 - five stress fixtures cover the intended graph sizes and control-flow structures\n  ---\n  duration_ms: 2.003209\n  ...\n# Subtest: cargo-diversion.json: layout improves crossings and preserves directed swimlane topology\nok 16 - cargo-diversion.json: layout improves crossings and preserves directed swimlane topology\n  ---\n  duration_ms: 491.522125\n  ...\n# Subtest: emergency-coordination.json: layout improves crossings and preserves directed swimlane topology\nok 17 - emergency-coordination.json: layout improves crossings and preserves directed swimlane topology\n  ---\n  duration_ms: 1874.156917\n  ...\n# Subtest: lab-sample.json: layout improves crossings and preserves directed swimlane topology\nok 18 - lab-sample.json: layout improves crossings and preserves directed swimlane topology\n  ---\n  duration_ms: 106.510166\n  ...\n# Subtest: payment-recovery.json: layout improves crossings and preserves directed swimlane topology\nok 19 - payment-recovery.json: layout improves crossings and preserves directed swimlane topology\n  ---\n  duration_ms: 726.597584\n  ...\n# Subtest: service-provisioning.json: layout improves crossings and preserves directed swimlane topology\nok 20 - service-provisioning.json: layout improves crossings and preserves directed swimlane topology\n  ---\n  duration_ms: 1381.738416\n  ...\n# Subtest: entry-based cycle breaking retains the forward payment branches and excludes the actual returns\nok 21 - entry-based cycle breaking retains the forward payment branches and excludes the actual returns\n  ---\n  duration_ms: 0.86275\n  ...\n# Subtest: refinement eliminates the service crossings and reduces remaining emergency crossings\nok 22 - refinement eliminates the service crossings and reduces remaining emergency crossings\n  ---\n  duration_ms: 1655.005458\n  ...\n# Subtest: connected lane order improves on the unfavorable fulfillment input\nok 23 - connected lane order improves on the unfavorable fulfillment input\n  ---\n  duration_ms: 8.223833\n  ...\n# Subtest: parallel and incident examples have fewer crossings after optimization\nok 24 - parallel and incident examples have fewer crossings after optimization\n  ---\n  duration_ms: 30.838708\n  ...\n# Subtest: feedback edges preserve original source and target including the self-loop\nok 25 - feedback edges preserve original source and target including the self-loop\n  ---\n  duration_ms: 1.769166\n  ...\n# Subtest: large custom dimensions, multiple components and empty lanes are supported\nok 26 - large custom dimensions, multiple components and empty lanes are supported\n  ---\n  duration_ms: 1.1\n  ...\n# Subtest: crossings distinguish transverse intersections from shared runs and touches\nok 27 - crossings distinguish transverse intersections from shared runs and touches\n  ---\n  duration_ms: 0.163375\n  ...\n# Subtest: orthogonal interaction scoring matches general crossings and counts shared runs\nok 28 - orthogonal interaction scoring matches general crossings and counts shared runs\n  ---\n  duration_ms: 0.215833\n  ...\n# Subtest: metrics count overlaps, distinct obstructed edges, length, and true bends\nok 29 - metrics count overlaps, distinct obstructed edges, length, and true bends\n  ---\n  duration_ms: 0.090125\n  ...\n1..29\n# tests 29\n# suites 0\n# pass 29\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6513.159\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
