@@ -1,0 +1,24 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T195127Z-B143040009-d028fee12b",
+  "event_type": "review",
+  "group_id": "P",
+  "person_id": "B143040009",
+  "created_at": "2026-12-03T19:51:27.647959Z",
+  "related_events": [
+    "E-20261203T194915Z-B143245027-c8538e5173"
+  ],
+  "change_id": "C-B143245027-14c7b82aa0",
+  "verdict": "accept",
+  "summary": "新版完整包含比較報告與重現腳本，已修正執行腳本的提交指引與過期的發布說明。A 與 B 網頁排版的實測結果，以及 B 的 Python 排版器未重跑的範圍，都有清楚標明。",
+  "issues": [],
+  "tests_run": [
+    "以 node --input-type=module --check 檢查提案提交中的重現腳本語法，結果通過。"
+  ],
+  "inspected_commit": "cec48bf47b1e8322338f55826307753edbf787d9",
+  "evidence": [
+    "以發布基準 c9c8239 檢查提案 cec48bf 的精確 diff，只有 comparison.md 和 tests/compare-versions.mjs 兩個專案檔。",
+    "comparison.md 分別記載 A 的量測基準 b39622b 和含腳本的 a3d6d6b。已核對兩者的 src/ 和 examples/ 無差異，重現步驟指定 a3d6d6b。",
+    "已移除尚未提交或發布的草稿文字，報告保留 B 的 Python 排版器及測試未重跑的說明。"
+  ]
+}
