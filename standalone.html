@@ -1,0 +1,5300 @@
+<!doctype html>
+<!-- Offline bundle of Activity Studio. This file contains the application, styles, and examples. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142338">
+  <meta name="description" content="Lay out, edit, and save UML and SysML activity diagrams.">
+  <title>Activity Studio</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzgzZTRjZSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MjMzOCIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cmVjdCB4PSIxNSIgeT0iOC41IiB3aWR0aD0iMTAiIGhlaWdodD0iNyIgcng9IjEuNSIvPgogICAgPHJlY3QgeD0iOCIgeT0iMjUiIHdpZHRoPSI5IiBoZWlnaHQ9IjYuNSIgcng9IjEuNSIvPgogICAgPHJlY3QgeD0iMjMiIHk9IjI1IiB3aWR0aD0iOSIgaGVpZ2h0PSI2LjUiIHJ4PSIxLjUiLz4KICAgIDxwYXRoIGQ9Ik0yMCAxNS41djQuNzVtLTcuNSA0Ljc1di00Ljc1aDE1VjI1Ii8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
+  <style>
+:root {
+  color-scheme: light;
+  color: #1e2f46;
+  background: #eef2f6;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --navy: #142338;
+  --text: #1e2f46;
+  --muted: #52647b;
+  --line: #dce4ed;
+  --accent: #087669;
+  --accent-dark: #075c53;
+  --accent-soft: #e6f6f2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+button, input, select { font: inherit; }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 6px 10px; border: 1px solid var(--line);
+  border-radius: 7px; background: #fff; color: var(--text);
+  font-size: .875rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { background: #f0f5f9; border-color: #c4d1df; }
+button:disabled { opacity: .42; cursor: default; }
+button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-dark); border-color: #a2dace; }
+button:focus-visible, input:focus-visible, select:focus-visible, .viewport:focus-visible {
+  outline: 2px solid #128b7b; outline-offset: 2px;
+}
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.icon { display: block; flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.masthead {
+  min-height: 75px; padding: 0 28px; background: var(--navy); color: #fff;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { font-size: 1.2rem; line-height: 1.18; letter-spacing: -.025em; }
+.brand p { color: #b6c5d8; font-size: .8125rem; margin-top: 4px; }
+.save-indicator { display: flex; align-items: center; gap: 8px; color: #d3dfed; font-size: .8125rem; white-space: nowrap; }
+.save-indicator > span:first-child { width: 7px; height: 7px; border-radius: 50%; background: #83e4ce; }
+.save-indicator[data-dirty="true"] > span:first-child { background: #f3bb6b; }
+
+.toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 24px;
+  background: #fff; border-bottom: 1px solid var(--line); flex: none;
+}
+.tool-group { display: flex; align-items: center; gap: 2px; border-right: 1px solid var(--line); padding-right: 10px; }
+.tool-group button { border-color: transparent; }
+.tool-group button .icon { color: #526781; }
+.tool-group.compact button { padding-inline: 8px; }
+.toolbar > .primary { margin-left: auto; padding-inline: 13px; }
+
+.workspace {
+  display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px;
+  padding: 18px 24px 22px; width: 100%; max-width: 2000px; margin: 0 auto; flex: 1; min-height: 0;
+}
+.canvas-panel, .side-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px #20354b08; }
+.canvas-panel { min-width: 0; min-height: 490px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 20px 16px; }
+.diagram-heading { min-width: 0; }
+.eyebrow { color: var(--accent-dark); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.panel-header h2 { margin: 3px 0; font-size: clamp(1.1rem, 2.2vw, 1.55rem); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.diagram-counts { color: var(--muted); font-size: .8125rem; }
+.viewport {
+  flex: 1; min-height: 0; position: relative; overflow: hidden;
+  border-block: 1px solid var(--line); background-color: #f5f8fc;
+  background-image: radial-gradient(#c8d3e0 1px, transparent 1px); background-size: 17px 17px;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.viewport.is-dragging { cursor: grabbing; }
+.viewport.is-connecting, .viewport.is-connecting .node { cursor: crosshair; }
+#canvas { display: block; position: absolute; inset: 0; overflow: visible; }
+.canvas-mode { position: absolute; top: 12px; left: 12px; right: auto; padding: 7px 11px; border: 1px solid #a2dace; border-radius: 7px; background: #effaf6; color: #174d45; font-size: .875rem; pointer-events: none; }
+.canvas-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 13px 9px 18px; }
+.canvas-footer p { color: var(--muted); font-size: .8125rem; }
+.zoom { display: flex; align-items: center; }
+.zoom button { width: 30px; min-height: 30px; padding: 4px; }
+.zoom .icon { width: 14px; height: 14px; }
+.zoom output { min-width: 50px; text-align: center; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.zoom #fit { width: auto; padding-inline: 8px; margin-left: 8px; }
+
+.sidebar { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.side-card { padding: 17px; }
+.side-heading { display: flex; align-items: center; gap: 9px; }
+.side-heading h2 { font-size: 1.02rem; letter-spacing: -.012em; }
+.side-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-dark); }
+.side-description { color: var(--muted); font-size: .875rem; margin: 10px 0 13px; }
+.metrics { width: 100%; border-collapse: collapse; text-align: left; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.metrics thead { background: #f2f6fa; }
+.metrics th, .metrics td { padding: 8px 6px; }
+.metrics thead th { color: #52647b; font-size: .75rem; }
+.metrics tbody tr { border-bottom: 1px solid #e7edf3; }
+.metrics tbody tr:last-child { border-bottom: 0; }
+.metrics tbody th { font-weight: 500; }
+.metrics th:not(:first-child), .metrics td { text-align: right; }
+.metric-value { display: inline-block; min-width: 28px; border-radius: 5px; padding: 1px 4px; font-weight: 650; }
+.metric-better { background: var(--accent-soft); color: var(--accent-dark); }
+.metric-worse { background: #fff0dc; color: #794300; }
+.metrics-note { margin-top: 9px; color: var(--muted); font-size: .8125rem; }
+.inspector #inspector-content { margin-top: 13px; }
+.inspect-empty { border: 1px dashed #d9e3ee; border-radius: 8px; padding: 12px; color: var(--muted); font-size: .875rem; background: #f9fbfd; }
+.inspect-kind { margin: 0 0 8px; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.inspect-row { display: flex; align-items: center; flex-wrap: wrap; margin-top: 10px; gap: 6px; }
+.inspect-row button { font-size: .8125rem; min-height: 32px; }
+.field { display: grid; gap: 5px; margin-bottom: 9px; font-weight: 600; font-size: .875rem; }
+.field input, .field select {
+  width: 100%; min-height: 38px; padding: 6px 9px; border: 1px solid #cbd6e2; border-radius: 7px; color: var(--text); background: #fff; font-weight: 400;
+}
+.field select { appearance: none; padding-right: 30px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2352647b' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.status { color: #476078; font-size: .875rem; padding: 0 3px; overflow-wrap: anywhere; }
+.status[data-error="true"], .dialog-error { color: #9a2828; }
+.status:empty, .dialog-error:empty { display: none; }
+
+dialog { width: min(460px, calc(100vw - 34px)); color: var(--text); padding: 20px; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 14px 60px #14233840; }
+dialog::backdrop { background: #14233865; }
+.dialog-head, .dialog-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.dialog-head { margin-bottom: 15px; }
+.dialog-head h2 { font-size: 1.2rem; }
+.dialog-head button { min-height: 30px; padding: 4px; }
+.dialog-actions { justify-content: end; margin-top: 16px; }
+.dialog-error { margin-top: 9px; font-size: .875rem; }
+.choice-list { display: grid; gap: 7px; max-height: 52vh; overflow-y: auto; }
+.choice-list button { text-align: left; align-items: start; flex-direction: column; white-space: normal; width: 100%; }
+.choice-list small { font-weight: 400; color: var(--muted); }
+
+.lane-body { fill: #fff; fill-opacity: .72; stroke: #c9d5e4; }
+.lane-header { fill: #e9f0f7; stroke: #c9d5e4; cursor: grab; }
+.lane:hover .lane-header { fill: #e0ebf5; }
+.lane.selected .lane-header { fill: #d8f1eb; stroke: #208c7e; }
+.lane-dot { fill: #4d8798; pointer-events: none; }
+.lane-label { fill: #304963; font-size: 14px; font-weight: 650; pointer-events: none; }
+.resize-handle { stroke: transparent; stroke-width: 14; cursor: ew-resize; }
+.resize-handle:hover { stroke: #218d8359; }
+.edge-line { fill: none; stroke: #5e708a; stroke-width: 1.65; pointer-events: none; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; }
+.edge:hover .edge-line, .edge.selected .edge-line { stroke: #007a70; stroke-width: 2.4; }
+.node { cursor: grab; }
+.node rect { fill: #fff; stroke: #a2b3c8; stroke-width: 1.2; filter: drop-shadow(0 1px 1px #233d5520); }
+.node text { fill: #243b53; font-size: 14px; font-weight: 600; pointer-events: none; }
+.node:hover rect, .node.selected rect { stroke: #00796e; stroke-width: 2; fill: #f2fbf8; }
+.node.source rect { stroke: #00796e; stroke-width: 2.4; }
+.route-handle { fill: #fff; stroke: #00796e; stroke-width: 1.6; cursor: move; }
+.route-handle.active { fill: #00796e; }
+.segment-handle { fill: #c6eee5; stroke: #00796e; stroke-width: 1.2; cursor: move; }
+.empty-canvas { font-size: 15px; fill: var(--muted); pointer-events: none; }
+
+@media (max-width: 1190px) {
+  .tool-group { padding-right: 6px; }
+  .toolbar { gap: 6px; }
+  .toolbar .tool-group button { padding-inline: 6px; }
+}
+@media (max-width: 900px) {
+  body { height: auto; }
+  .workspace { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .canvas-panel { min-height: 0; height: auto; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viewport { flex: auto; height: 60dvh; }
+  .toolbar { padding-inline: 12px; }
+  .masthead { padding-inline: 16px; }
+}
+@media (max-width: 520px) {
+  .sidebar { grid-template-columns: 1fr; }
+  .canvas-footer p { display: none; }
+  .canvas-footer { justify-content: end; }
+  .panel-header { padding: 12px; }
+  .panel-header button { white-space: normal; }
+  .viewport { min-height: 350px; }
+  .save-indicator { font-size: .75rem; }
+}
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzgzZTRjZSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MjMzOCIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cmVjdCB4PSIxNSIgeT0iOC41IiB3aWR0aD0iMTAiIGhlaWdodD0iNyIgcng9IjEuNSIvPgogICAgPHJlY3QgeD0iOCIgeT0iMjUiIHdpZHRoPSI5IiBoZWlnaHQ9IjYuNSIgcng9IjEuNSIvPgogICAgPHJlY3QgeD0iMjMiIHk9IjI1IiB3aWR0aD0iOSIgaGVpZ2h0PSI2LjUiIHJ4PSIxLjUiLz4KICAgIDxwYXRoIGQ9Ik0yMCAxNS41djQuNzVtLTcuNSA0Ljc1di00Ljc1aDE1VjI1Ii8+CiAgPC9nPgo8L3N2Zz4K" alt="" width="38" height="38">
+      <div>
+        <h1>Activity Studio</h1>
+        <p>UML / SysML diagram editor</p>
+      </div>
+    </div>
+    <div id="save-indicator" class="save-indicator"><span aria-hidden="true"></span><span id="save-text">Ready</span></div>
+  </header>
+
+  <nav class="toolbar" aria-label="Diagram tools">
+    <div class="tool-group">
+      <button id="new" data-icon="file-plus">New Diagram</button>
+      <button id="open" data-icon="folder">Open</button>
+      <button id="examples" data-icon="layers">Load Example</button>
+    </div>
+    <div class="tool-group">
+      <button id="import" data-icon="upload">Import JSON</button>
+      <button id="save" data-icon="save">Save</button>
+      <button id="export" data-icon="download">Export JSON</button>
+    </div>
+    <div class="tool-group">
+      <button id="add-node" data-icon="node">Add Node</button>
+      <button id="add-edge" data-icon="edge" aria-pressed="false">Add Edge</button>
+      <button id="delete" data-icon="trash" disabled>Delete</button>
+    </div>
+    <div class="tool-group compact">
+      <button id="undo" data-icon="undo" aria-label="Undo" title="Undo (Ctrl/⌘+Z)" disabled></button>
+      <button id="redo" data-icon="redo" aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)" disabled></button>
+    </div>
+    <button id="auto-layout" class="primary" data-icon="arrange">Auto Layout</button>
+  </nav>
+
+  <main class="workspace">
+    <section class="canvas-panel" aria-labelledby="diagram-heading">
+      <div class="panel-header">
+        <div class="diagram-heading">
+          <p class="eyebrow">Current diagram</p>
+          <h2 id="diagram-heading">Loading diagram…</h2>
+          <p id="diagram-counts" class="diagram-counts"></p>
+        </div>
+        <button id="add-lane" data-icon="lane">Add Swimlane</button>
+      </div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="Editable activity diagram canvas">
+        <svg id="canvas" width="100%" height="100%" aria-label="Activity diagram">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0 0 L8 4 L0 8 L2 4 Z" fill="#5e708a"></path>
+            </marker>
+            <marker id="arrow-selected" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0 0 L9 4.5 L0 9 L2 4.5 Z" fill="#007a70"></path>
+            </marker>
+          </defs>
+          <g id="drawing"></g>
+        </svg>
+        <div id="canvas-mode" class="canvas-mode" hidden></div>
+      </div>
+      <div class="canvas-footer">
+        <p id="canvas-hint">Drag nodes to move them. Drag the background to pan.</p>
+        <div class="zoom" aria-label="Canvas zoom and fit">
+          <button id="zoom-out" data-icon="minus" title="Zoom Out" aria-label="Zoom Out"></button>
+          <output id="zoom-level" aria-label="Zoom level">100%</output>
+          <button id="zoom-in" data-icon="plus" title="Zoom In" aria-label="Zoom In"></button>
+          <button id="fit" data-icon="fit" title="Fit to Screen" aria-label="Fit to Screen">Fit</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Diagram details">
+      <section class="side-card" aria-labelledby="quality-title">
+        <div class="side-heading"><span class="side-icon" data-icon="chart"></span><h2 id="quality-title">Layout Quality</h2></div>
+        <p class="side-description">Compare the input-order baseline with the current arrangement.</p>
+        <table class="metrics">
+          <thead><tr><th scope="col">Metric</th><th scope="col">Naive</th><th scope="col" id="current-metric">Smart</th></tr></thead>
+          <tbody id="metric-rows"></tbody>
+        </table>
+        <p id="metrics-note" class="metrics-note" hidden></p>
+      </section>
+
+      <section class="side-card inspector" aria-labelledby="inspector-title">
+        <div class="side-heading"><span class="side-icon" data-icon="sliders"></span><h2 id="inspector-title">Inspector</h2></div>
+        <div id="inspector-content"></div>
+      </section>
+      <p id="status" class="status" role="status"></p>
+    </aside>
+  </main>
+
+  <input id="file-input" type="file" accept=".json,application/json" hidden>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="dialog-form">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button id="dialog-close" type="button" data-icon="close" title="Close" aria-label="Close"></button>
+      </div>
+      <div id="dialog-content"></div>
+      <p id="dialog-error" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="dialog-cancel" type="button">Cancel</button>
+        <button id="dialog-submit" class="primary" type="submit">OK</button>
+      </div>
+    </form>
+  </dialog>
+  <script id="example-data" type="application/json">
+{
+  "sequence": {
+    "version": 1,
+    "title": "Travel request",
+    "metadata": {
+      "description": "A single-lane sequence."
+    },
+    "lanes": [
+      {
+        "id": "operations",
+        "label": "Operations"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "draft",
+        "label": "Draft request",
+        "laneId": "operations",
+        "type": "initial"
+      },
+      {
+        "id": "check",
+        "label": "Check details",
+        "laneId": "operations",
+        "type": "action"
+      },
+      {
+        "id": "submit",
+        "label": "Submit request",
+        "laneId": "operations",
+        "type": "action"
+      },
+      {
+        "id": "record",
+        "label": "Record decision",
+        "laneId": "operations",
+        "type": "final"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "draft",
+        "target": "check"
+      },
+      {
+        "id": "e2",
+        "source": "check",
+        "target": "submit"
+      },
+      {
+        "id": "e3",
+        "source": "submit",
+        "target": "record"
+      }
+    ]
+  },
+  "branch": {
+    "version": 1,
+    "title": "Access decision",
+    "metadata": {
+      "description": "Branches are deliberately listed in opposite orders on adjacent ranks."
+    },
+    "lanes": [
+      {
+        "id": "access",
+        "label": "Access control"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "request",
+        "label": "Receive request",
+        "laneId": "access",
+        "type": "initial"
+      },
+      {
+        "id": "screen",
+        "label": "Review identity",
+        "laneId": "access",
+        "type": "decision"
+      },
+      {
+        "id": "verify",
+        "label": "Verify access",
+        "laneId": "access",
+        "type": "action"
+      },
+      {
+        "id": "reject",
+        "label": "Reject access",
+        "laneId": "access",
+        "type": "action"
+      },
+      {
+        "id": "notifyRejection",
+        "label": "Send denial alert",
+        "laneId": "access",
+        "type": "action"
+      },
+      {
+        "id": "notifyApproval",
+        "label": "Issue access pass",
+        "laneId": "access",
+        "type": "action"
+      },
+      {
+        "id": "merge",
+        "label": "Record decision",
+        "laneId": "access",
+        "type": "merge"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "request",
+        "target": "screen"
+      },
+      {
+        "id": "e2",
+        "source": "screen",
+        "target": "verify",
+        "label": "Eligible"
+      },
+      {
+        "id": "e3",
+        "source": "screen",
+        "target": "reject",
+        "label": "Ineligible"
+      },
+      {
+        "id": "e4",
+        "source": "verify",
+        "target": "notifyApproval"
+      },
+      {
+        "id": "e5",
+        "source": "reject",
+        "target": "notifyRejection"
+      },
+      {
+        "id": "e6",
+        "source": "notifyApproval",
+        "target": "merge"
+      },
+      {
+        "id": "e7",
+        "source": "notifyRejection",
+        "target": "merge"
+      }
+    ]
+  },
+  "parallel": {
+    "version": 1,
+    "title": "Content release",
+    "metadata": {
+      "description": "Three independent activities run between a fork and a join."
+    },
+    "lanes": [
+      {
+        "id": "team",
+        "label": "Release team"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "label": "Release requested",
+        "laneId": "team",
+        "type": "initial"
+      },
+      {
+        "id": "fork",
+        "label": "Start checks",
+        "laneId": "team",
+        "type": "fork"
+      },
+      {
+        "id": "review",
+        "label": "Review copy",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "scan",
+        "label": "Scan assets",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "test",
+        "label": "Run tests",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "results",
+        "label": "Record test results",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "approved",
+        "label": "Approve copy",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "manifest",
+        "label": "Write manifest",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "join",
+        "label": "Join checks",
+        "laneId": "team",
+        "type": "join"
+      },
+      {
+        "id": "release",
+        "label": "Publish content",
+        "laneId": "team",
+        "type": "final"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "start",
+        "target": "fork"
+      },
+      {
+        "id": "e2",
+        "source": "fork",
+        "target": "review"
+      },
+      {
+        "id": "e3",
+        "source": "fork",
+        "target": "scan"
+      },
+      {
+        "id": "e4",
+        "source": "fork",
+        "target": "test"
+      },
+      {
+        "id": "e5",
+        "source": "review",
+        "target": "approved"
+      },
+      {
+        "id": "e6",
+        "source": "scan",
+        "target": "manifest"
+      },
+      {
+        "id": "e7",
+        "source": "test",
+        "target": "results"
+      },
+      {
+        "id": "e8",
+        "source": "results",
+        "target": "join"
+      },
+      {
+        "id": "e9",
+        "source": "approved",
+        "target": "join"
+      },
+      {
+        "id": "e10",
+        "source": "manifest",
+        "target": "join"
+      },
+      {
+        "id": "e11",
+        "source": "join",
+        "target": "release"
+      }
+    ]
+  },
+  "loop": {
+    "version": 1,
+    "title": "Document review",
+    "metadata": {
+      "description": "Includes backward feedback and a self-loop."
+    },
+    "lanes": [
+      {
+        "id": "team",
+        "label": "Editorial"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "draft",
+        "label": "Prepare draft",
+        "laneId": "team",
+        "type": "initial"
+      },
+      {
+        "id": "review",
+        "label": "Review draft",
+        "laneId": "team",
+        "type": "decision"
+      },
+      {
+        "id": "revise",
+        "label": "Revise draft",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "approve",
+        "label": "Approve draft",
+        "laneId": "team",
+        "type": "action"
+      },
+      {
+        "id": "archive",
+        "label": "Archive draft",
+        "laneId": "team",
+        "type": "final"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "draft",
+        "target": "review"
+      },
+      {
+        "id": "e2",
+        "source": "review",
+        "target": "revise",
+        "label": "Needs changes"
+      },
+      {
+        "id": "e3",
+        "source": "revise",
+        "target": "review"
+      },
+      {
+        "id": "e4",
+        "source": "review",
+        "target": "approve",
+        "label": "Approved"
+      },
+      {
+        "id": "e5",
+        "source": "approve",
+        "target": "approve",
+        "label": "Recheck"
+      },
+      {
+        "id": "e6",
+        "source": "approve",
+        "target": "archive"
+      }
+    ]
+  },
+  "fulfillment": {
+    "version": 1,
+    "title": "Order fulfillment",
+    "metadata": {
+      "description": "The lane ordering puts warehouse between the two lanes that communicate at the beginning and end."
+    },
+    "lanes": [
+      {
+        "id": "customer",
+        "label": "Customer"
+      },
+      {
+        "id": "warehouse",
+        "label": "Warehouse"
+      },
+      {
+        "id": "operations",
+        "label": "Order operations"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "order",
+        "label": "Submit order",
+        "laneId": "customer",
+        "type": "initial"
+      },
+      {
+        "id": "validate",
+        "label": "Validate order",
+        "laneId": "operations",
+        "type": "decision"
+      },
+      {
+        "id": "payment",
+        "label": "Confirm payment",
+        "laneId": "operations",
+        "type": "action"
+      },
+      {
+        "id": "stock",
+        "label": "Check inventory",
+        "laneId": "warehouse",
+        "type": "action"
+      },
+      {
+        "id": "ready",
+        "label": "Release order",
+        "laneId": "operations",
+        "type": "join"
+      },
+      {
+        "id": "pack",
+        "label": "Pack and dispatch",
+        "laneId": "warehouse",
+        "type": "action"
+      },
+      {
+        "id": "track",
+        "label": "Send confirmation",
+        "laneId": "operations",
+        "type": "action"
+      },
+      {
+        "id": "receive",
+        "label": "Receive order",
+        "laneId": "customer",
+        "type": "final"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "order",
+        "target": "validate"
+      },
+      {
+        "id": "e2",
+        "source": "validate",
+        "target": "payment"
+      },
+      {
+        "id": "e3",
+        "source": "validate",
+        "target": "stock"
+      },
+      {
+        "id": "e4",
+        "source": "payment",
+        "target": "ready"
+      },
+      {
+        "id": "e5",
+        "source": "stock",
+        "target": "ready"
+      },
+      {
+        "id": "e6",
+        "source": "ready",
+        "target": "pack"
+      },
+      {
+        "id": "e7",
+        "source": "pack",
+        "target": "track"
+      },
+      {
+        "id": "e8",
+        "source": "track",
+        "target": "receive"
+      }
+    ]
+  },
+  "incident": {
+    "version": 1,
+    "title": "Incident response",
+    "metadata": {
+      "description": "Combines an unfavorable input lane order with branching, parallel paths, a retry loop, and a disconnected node."
+    },
+    "lanes": [
+      {
+        "id": "monitor",
+        "label": "Monitoring"
+      },
+      {
+        "id": "legal",
+        "label": "Compliance"
+      },
+      {
+        "id": "restore",
+        "label": "Operations"
+      },
+      {
+        "id": "respond",
+        "label": "Response team"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "alarm",
+        "label": "Detect incident",
+        "laneId": "monitor",
+        "type": "initial"
+      },
+      {
+        "id": "triage",
+        "label": "Triage incident",
+        "laneId": "respond",
+        "type": "decision"
+      },
+      {
+        "id": "ignore",
+        "label": "Log false alarm",
+        "laneId": "monitor",
+        "type": "action"
+      },
+      {
+        "id": "fork",
+        "label": "Mobilize response",
+        "laneId": "respond",
+        "type": "fork"
+      },
+      {
+        "id": "restoreNode",
+        "label": "Restore service",
+        "laneId": "restore",
+        "type": "action"
+      },
+      {
+        "id": "gather",
+        "label": "Collect evidence",
+        "laneId": "respond",
+        "type": "action"
+      },
+      {
+        "id": "notify",
+        "label": "Notify compliance",
+        "laneId": "legal",
+        "type": "action"
+      },
+      {
+        "id": "verify",
+        "label": "Verify recovery",
+        "laneId": "restore",
+        "type": "decision"
+      },
+      {
+        "id": "report",
+        "label": "Review evidence",
+        "laneId": "legal",
+        "type": "action"
+      },
+      {
+        "id": "join",
+        "label": "Confirm resolution",
+        "laneId": "respond",
+        "type": "join"
+      },
+      {
+        "id": "close",
+        "label": "Close incident",
+        "laneId": "monitor",
+        "type": "final"
+      },
+      {
+        "id": "audit",
+        "label": "Archive case",
+        "laneId": "legal",
+        "type": "final"
+      },
+      {
+        "id": "review",
+        "label": "Review templates",
+        "laneId": "legal",
+        "type": "action"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "alarm",
+        "target": "triage"
+      },
+      {
+        "id": "e2",
+        "source": "triage",
+        "target": "ignore",
+        "label": "False alarm"
+      },
+      {
+        "id": "e3",
+        "source": "triage",
+        "target": "fork",
+        "label": "Incident"
+      },
+      {
+        "id": "e4",
+        "source": "fork",
+        "target": "restoreNode"
+      },
+      {
+        "id": "e5",
+        "source": "fork",
+        "target": "gather"
+      },
+      {
+        "id": "e6",
+        "source": "fork",
+        "target": "notify"
+      },
+      {
+        "id": "e7",
+        "source": "restoreNode",
+        "target": "verify"
+      },
+      {
+        "id": "e8",
+        "source": "verify",
+        "target": "restoreNode",
+        "label": "Retry"
+      },
+      {
+        "id": "e9",
+        "source": "gather",
+        "target": "report"
+      },
+      {
+        "id": "e10",
+        "source": "notify",
+        "target": "report"
+      },
+      {
+        "id": "e11",
+        "source": "verify",
+        "target": "join",
+        "label": "Recovered"
+      },
+      {
+        "id": "e12",
+        "source": "report",
+        "target": "join"
+      },
+      {
+        "id": "e13",
+        "source": "join",
+        "target": "close"
+      },
+      {
+        "id": "e14",
+        "source": "ignore",
+        "target": "close"
+      },
+      {
+        "id": "e15",
+        "source": "close",
+        "target": "audit"
+      }
+    ]
+  },
+  "stress/lab-sample": {
+    "version": 1,
+    "title": "Laboratory sample triage",
+    "metadata": {
+      "description": "Three lanes with crossed parallel analysis, a conditional escalation, a repeat assay, and a return to collection."
+    },
+    "lanes": [
+      {
+        "id": "collection",
+        "label": "Collection"
+      },
+      {
+        "id": "review",
+        "label": "Clinical review"
+      },
+      {
+        "id": "lab",
+        "label": "Laboratory"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "notify",
+        "label": "Notify collection",
+        "laneId": "collection",
+        "type": "final"
+      },
+      {
+        "id": "approve",
+        "label": "Approve result",
+        "laneId": "review"
+      },
+      {
+        "id": "escalate",
+        "label": "Escalate exception",
+        "laneId": "review"
+      },
+      {
+        "id": "confirm",
+        "label": "Confirm sample lineage",
+        "laneId": "collection"
+      },
+      {
+        "id": "combine",
+        "label": "Combine findings",
+        "laneId": "lab",
+        "type": "join"
+      },
+      {
+        "id": "risks",
+        "label": "Review patient risks",
+        "laneId": "review"
+      },
+      {
+        "id": "culture",
+        "label": "Culture assay",
+        "laneId": "lab"
+      },
+      {
+        "id": "chem",
+        "label": "Chemical assay",
+        "laneId": "lab"
+      },
+      {
+        "id": "identify",
+        "label": "Check sample ID",
+        "laneId": "collection",
+        "type": "decision"
+      },
+      {
+        "id": "collect",
+        "label": "Collect sample",
+        "laneId": "collection",
+        "type": "initial"
+      },
+      {
+        "id": "prepare",
+        "label": "Split sample",
+        "laneId": "lab",
+        "type": "fork"
+      },
+      {
+        "id": "flag",
+        "label": "Flag collection issue",
+        "laneId": "collection"
+      },
+      {
+        "id": "cCheck",
+        "label": "Check chemistry",
+        "laneId": "lab"
+      },
+      {
+        "id": "bCheck",
+        "label": "Check culture",
+        "laneId": "lab"
+      },
+      {
+        "id": "riskNote",
+        "label": "Record risk note",
+        "laneId": "review"
+      },
+      {
+        "id": "assess",
+        "label": "Assess findings",
+        "laneId": "review",
+        "type": "decision"
+      },
+      {
+        "id": "trace",
+        "label": "Log quality record",
+        "laneId": "lab"
+      },
+      {
+        "id": "finalize",
+        "label": "Publish result",
+        "laneId": "review",
+        "type": "merge"
+      }
+    ],
+    "edges": [
+      {
+        "id": "collect-identify",
+        "source": "collect",
+        "target": "identify"
+      },
+      {
+        "id": "identify-prepare",
+        "source": "identify",
+        "target": "prepare",
+        "label": "Accepted"
+      },
+      {
+        "id": "identify-flag",
+        "source": "identify",
+        "target": "flag",
+        "label": "Mismatch"
+      },
+      {
+        "id": "prepare-chem",
+        "source": "prepare",
+        "target": "chem"
+      },
+      {
+        "id": "prepare-culture",
+        "source": "prepare",
+        "target": "culture"
+      },
+      {
+        "id": "prepare-risks",
+        "source": "prepare",
+        "target": "risks"
+      },
+      {
+        "id": "flag-confirm",
+        "source": "flag",
+        "target": "confirm"
+      },
+      {
+        "id": "chem-cCheck",
+        "source": "chem",
+        "target": "cCheck"
+      },
+      {
+        "id": "culture-bCheck",
+        "source": "culture",
+        "target": "bCheck"
+      },
+      {
+        "id": "risks-riskNote",
+        "source": "risks",
+        "target": "riskNote"
+      },
+      {
+        "id": "cCheck-combine",
+        "source": "cCheck",
+        "target": "combine"
+      },
+      {
+        "id": "cCheck-trace",
+        "source": "cCheck",
+        "target": "trace"
+      },
+      {
+        "id": "bCheck-combine",
+        "source": "bCheck",
+        "target": "combine"
+      },
+      {
+        "id": "riskNote-assess",
+        "source": "riskNote",
+        "target": "assess"
+      },
+      {
+        "id": "combine-assess",
+        "source": "combine",
+        "target": "assess"
+      },
+      {
+        "id": "confirm-assess",
+        "source": "confirm",
+        "target": "assess"
+      },
+      {
+        "id": "assess-escalate",
+        "source": "assess",
+        "target": "escalate"
+      },
+      {
+        "id": "assess-approve",
+        "source": "assess",
+        "target": "approve"
+      },
+      {
+        "id": "trace-finalize",
+        "source": "trace",
+        "target": "finalize"
+      },
+      {
+        "id": "escalate-finalize",
+        "source": "escalate",
+        "target": "finalize"
+      },
+      {
+        "id": "approve-finalize",
+        "source": "approve",
+        "target": "finalize"
+      },
+      {
+        "id": "finalize-notify",
+        "source": "finalize",
+        "target": "notify"
+      },
+      {
+        "id": "confirm-collect",
+        "source": "confirm",
+        "target": "collect",
+        "label": "Recollect"
+      },
+      {
+        "id": "assess-culture",
+        "source": "assess",
+        "target": "culture",
+        "label": "Repeat culture"
+      }
+    ]
+  },
+  "stress/cargo-diversion": {
+    "version": 1,
+    "title": "Cargo diversion and clearance",
+    "metadata": {
+      "description": "Four lanes, overlapping route and clearance forks, a hard merge, and loops for reinspection and rerouting."
+    },
+    "lanes": [
+      {
+        "id": "carrier",
+        "label": "Carrier"
+      },
+      {
+        "id": "customs",
+        "label": "Customs"
+      },
+      {
+        "id": "yard",
+        "label": "Yard"
+      },
+      {
+        "id": "dispatch",
+        "label": "Dispatch"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "handoff",
+        "label": "Hand off cargo",
+        "laneId": "carrier",
+        "type": "final"
+      },
+      {
+        "id": "audit",
+        "label": "Store movement log",
+        "laneId": "carrier"
+      },
+      {
+        "id": "escalate",
+        "label": "Review hold",
+        "laneId": "dispatch"
+      },
+      {
+        "id": "release",
+        "label": "Authorize release",
+        "laneId": "customs",
+        "type": "merge"
+      },
+      {
+        "id": "reject",
+        "label": "Record route conflict",
+        "laneId": "dispatch"
+      },
+      {
+        "id": "permit",
+        "label": "Approve movement",
+        "laneId": "customs",
+        "type": "join"
+      },
+      {
+        "id": "route",
+        "label": "Synchronize transfers",
+        "laneId": "dispatch",
+        "type": "join"
+      },
+      {
+        "id": "hazard",
+        "label": "Screen hazards",
+        "laneId": "customs"
+      },
+      {
+        "id": "papers",
+        "label": "Check declarations",
+        "laneId": "customs"
+      },
+      {
+        "id": "capacity",
+        "label": "Check yard capacity",
+        "laneId": "yard"
+      },
+      {
+        "id": "book",
+        "label": "Reserve transfer slot",
+        "laneId": "carrier"
+      },
+      {
+        "id": "manifest",
+        "label": "Assess manifest",
+        "laneId": "dispatch",
+        "type": "decision"
+      },
+      {
+        "id": "arrival",
+        "label": "Log vessel arrival",
+        "laneId": "carrier",
+        "type": "initial"
+      },
+      {
+        "id": "normal",
+        "label": "Assign standard route",
+        "laneId": "carrier"
+      },
+      {
+        "id": "divert",
+        "label": "Open diversion case",
+        "laneId": "dispatch",
+        "type": "fork"
+      },
+      {
+        "id": "accept",
+        "label": "Confirm slot",
+        "laneId": "yard"
+      },
+      {
+        "id": "escort",
+        "label": "Plan diversion escort",
+        "laneId": "carrier"
+      },
+      {
+        "id": "duty",
+        "label": "Determine duties",
+        "laneId": "customs"
+      },
+      {
+        "id": "scan",
+        "label": "Scan container",
+        "laneId": "customs"
+      },
+      {
+        "id": "move",
+        "label": "Move container",
+        "laneId": "yard",
+        "type": "decision"
+      },
+      {
+        "id": "notice",
+        "label": "Send clearance notice",
+        "laneId": "carrier"
+      },
+      {
+        "id": "hold",
+        "label": "Place temporary hold",
+        "laneId": "yard"
+      },
+      {
+        "id": "pickup",
+        "label": "Schedule pickup",
+        "laneId": "dispatch",
+        "type": "join"
+      },
+      {
+        "id": "reconcile",
+        "label": "Reconcile yard slot",
+        "laneId": "yard"
+      }
+    ],
+    "edges": [
+      {
+        "id": "arrival-manifest",
+        "source": "arrival",
+        "target": "manifest"
+      },
+      {
+        "id": "manifest-normal",
+        "source": "manifest",
+        "target": "normal"
+      },
+      {
+        "id": "manifest-divert",
+        "source": "manifest",
+        "target": "divert"
+      },
+      {
+        "id": "normal-book",
+        "source": "normal",
+        "target": "book"
+      },
+      {
+        "id": "divert-capacity",
+        "source": "divert",
+        "target": "capacity"
+      },
+      {
+        "id": "divert-papers",
+        "source": "divert",
+        "target": "papers"
+      },
+      {
+        "id": "divert-hazard",
+        "source": "divert",
+        "target": "hazard"
+      },
+      {
+        "id": "book-accept",
+        "source": "book",
+        "target": "accept"
+      },
+      {
+        "id": "capacity-escort",
+        "source": "capacity",
+        "target": "escort"
+      },
+      {
+        "id": "capacity-reject",
+        "source": "capacity",
+        "target": "reject"
+      },
+      {
+        "id": "papers-duty",
+        "source": "papers",
+        "target": "duty"
+      },
+      {
+        "id": "hazard-scan",
+        "source": "hazard",
+        "target": "scan"
+      },
+      {
+        "id": "accept-route",
+        "source": "accept",
+        "target": "route"
+      },
+      {
+        "id": "escort-route",
+        "source": "escort",
+        "target": "route"
+      },
+      {
+        "id": "duty-permit",
+        "source": "duty",
+        "target": "permit"
+      },
+      {
+        "id": "scan-permit",
+        "source": "scan",
+        "target": "permit"
+      },
+      {
+        "id": "route-move",
+        "source": "route",
+        "target": "move"
+      },
+      {
+        "id": "route-notice",
+        "source": "route",
+        "target": "notice"
+      },
+      {
+        "id": "permit-move",
+        "source": "permit",
+        "target": "move"
+      },
+      {
+        "id": "permit-notice",
+        "source": "permit",
+        "target": "notice"
+      },
+      {
+        "id": "permit-hold",
+        "source": "permit",
+        "target": "hold"
+      },
+      {
+        "id": "reject-escalate",
+        "source": "reject",
+        "target": "escalate"
+      },
+      {
+        "id": "move-release",
+        "source": "move",
+        "target": "release"
+      },
+      {
+        "id": "move-hold",
+        "source": "move",
+        "target": "hold"
+      },
+      {
+        "id": "move-audit",
+        "source": "move",
+        "target": "audit"
+      },
+      {
+        "id": "notice-release",
+        "source": "notice",
+        "target": "release"
+      },
+      {
+        "id": "hold-escalate",
+        "source": "hold",
+        "target": "escalate"
+      },
+      {
+        "id": "release-pickup",
+        "source": "release",
+        "target": "pickup"
+      },
+      {
+        "id": "escalate-pickup",
+        "source": "escalate",
+        "target": "pickup"
+      },
+      {
+        "id": "escalate-reconcile",
+        "source": "escalate",
+        "target": "reconcile"
+      },
+      {
+        "id": "audit-pickup",
+        "source": "audit",
+        "target": "pickup"
+      },
+      {
+        "id": "pickup-handoff",
+        "source": "pickup",
+        "target": "handoff"
+      },
+      {
+        "id": "reconcile-handoff",
+        "source": "reconcile",
+        "target": "handoff"
+      },
+      {
+        "id": "hold-scan",
+        "source": "hold",
+        "target": "scan",
+        "label": "Reinspect"
+      },
+      {
+        "id": "escalate-divert",
+        "source": "escalate",
+        "target": "divert",
+        "label": "Change route"
+      },
+      {
+        "id": "reject-capacity",
+        "source": "reject",
+        "target": "capacity",
+        "label": "Rescan slots"
+      }
+    ]
+  },
+  "stress/payment-recovery": {
+    "version": 1,
+    "title": "Payment dispute and recovery",
+    "metadata": {
+      "description": "Five lanes with independent evidence paths, cross-checks between parallel branches, two resolution paths, and retries."
+    },
+    "lanes": [
+      {
+        "id": "customer",
+        "label": "Customer"
+      },
+      {
+        "id": "ledger",
+        "label": "Ledger"
+      },
+      {
+        "id": "support",
+        "label": "Support"
+      },
+      {
+        "id": "bank",
+        "label": "Bank"
+      },
+      {
+        "id": "risk",
+        "label": "Risk"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "end",
+        "label": "Acknowledge outcome",
+        "laneId": "customer",
+        "type": "final"
+      },
+      {
+        "id": "history",
+        "label": "Update case history",
+        "laneId": "support"
+      },
+      {
+        "id": "letter",
+        "label": "Review customer letter",
+        "laneId": "customer"
+      },
+      {
+        "id": "clear",
+        "label": "Reconcile transaction",
+        "laneId": "ledger",
+        "type": "join"
+      },
+      {
+        "id": "feed",
+        "label": "Report possible fraud",
+        "laneId": "bank"
+      },
+      {
+        "id": "reserve",
+        "label": "Reserve disputed amount",
+        "laneId": "ledger"
+      },
+      {
+        "id": "decision",
+        "label": "Decide claim",
+        "laneId": "support",
+        "type": "decision"
+      },
+      {
+        "id": "balance",
+        "label": "Check reconciliation",
+        "laneId": "ledger"
+      },
+      {
+        "id": "memo",
+        "label": "Attach evidence note",
+        "laneId": "support"
+      },
+      {
+        "id": "scoreNote",
+        "label": "Record score",
+        "laneId": "risk"
+      },
+      {
+        "id": "merchant",
+        "label": "Check merchant response",
+        "laneId": "bank"
+      },
+      {
+        "id": "ledgerProof",
+        "label": "Find settlement",
+        "laneId": "ledger"
+      },
+      {
+        "id": "riskProof",
+        "label": "Collect risk signals",
+        "laneId": "risk"
+      },
+      {
+        "id": "bankProof",
+        "label": "Request charge data",
+        "laneId": "bank"
+      },
+      {
+        "id": "customerProof",
+        "label": "Gather receipt",
+        "laneId": "customer"
+      },
+      {
+        "id": "classify",
+        "label": "Classify dispute",
+        "laneId": "support",
+        "type": "decision"
+      },
+      {
+        "id": "claim",
+        "label": "Submit dispute",
+        "laneId": "customer",
+        "type": "initial"
+      },
+      {
+        "id": "evidence",
+        "label": "Start evidence review",
+        "laneId": "support",
+        "type": "fork"
+      },
+      {
+        "id": "known",
+        "label": "Find prior case",
+        "laneId": "ledger"
+      },
+      {
+        "id": "customerCheck",
+        "label": "Check receipt",
+        "laneId": "support"
+      },
+      {
+        "id": "bankCheck",
+        "label": "Validate bank record",
+        "laneId": "bank"
+      },
+      {
+        "id": "riskCheck",
+        "label": "Score claim",
+        "laneId": "risk"
+      },
+      {
+        "id": "ledgerCheck",
+        "label": "Verify settlement",
+        "laneId": "ledger"
+      },
+      {
+        "id": "combine",
+        "label": "Combine findings",
+        "laneId": "risk",
+        "type": "join"
+      },
+      {
+        "id": "resolveFound",
+        "label": "Recover prior decision",
+        "laneId": "ledger"
+      },
+      {
+        "id": "urgent",
+        "label": "Notify customer",
+        "laneId": "customer"
+      },
+      {
+        "id": "refund",
+        "label": "Send bank credit",
+        "laneId": "bank"
+      },
+      {
+        "id": "deny",
+        "label": "Draft explanation",
+        "laneId": "support"
+      },
+      {
+        "id": "correct",
+        "label": "Correct statement",
+        "laneId": "ledger"
+      },
+      {
+        "id": "appeal",
+        "label": "Check appeal eligibility",
+        "laneId": "risk"
+      },
+      {
+        "id": "close",
+        "label": "Close dispute",
+        "laneId": "support",
+        "type": "merge"
+      },
+      {
+        "id": "monitor",
+        "label": "Monitor transaction",
+        "laneId": "risk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "claim-classify",
+        "source": "claim",
+        "target": "classify"
+      },
+      {
+        "id": "classify-evidence",
+        "source": "classify",
+        "target": "evidence"
+      },
+      {
+        "id": "classify-known",
+        "source": "classify",
+        "target": "known"
+      },
+      {
+        "id": "evidence-customerProof",
+        "source": "evidence",
+        "target": "customerProof"
+      },
+      {
+        "id": "evidence-bankProof",
+        "source": "evidence",
+        "target": "bankProof"
+      },
+      {
+        "id": "evidence-riskProof",
+        "source": "evidence",
+        "target": "riskProof"
+      },
+      {
+        "id": "evidence-ledgerProof",
+        "source": "evidence",
+        "target": "ledgerProof"
+      },
+      {
+        "id": "customerProof-customerCheck",
+        "source": "customerProof",
+        "target": "customerCheck"
+      },
+      {
+        "id": "bankProof-bankCheck",
+        "source": "bankProof",
+        "target": "bankCheck"
+      },
+      {
+        "id": "riskProof-riskCheck",
+        "source": "riskProof",
+        "target": "riskCheck"
+      },
+      {
+        "id": "ledgerProof-ledgerCheck",
+        "source": "ledgerProof",
+        "target": "ledgerCheck"
+      },
+      {
+        "id": "customerCheck-memo",
+        "source": "customerCheck",
+        "target": "memo"
+      },
+      {
+        "id": "customerCheck-merchant",
+        "source": "customerCheck",
+        "target": "merchant"
+      },
+      {
+        "id": "bankCheck-merchant",
+        "source": "bankCheck",
+        "target": "merchant"
+      },
+      {
+        "id": "bankCheck-balance",
+        "source": "bankCheck",
+        "target": "balance"
+      },
+      {
+        "id": "riskCheck-scoreNote",
+        "source": "riskCheck",
+        "target": "scoreNote"
+      },
+      {
+        "id": "riskCheck-memo",
+        "source": "riskCheck",
+        "target": "memo"
+      },
+      {
+        "id": "ledgerCheck-balance",
+        "source": "ledgerCheck",
+        "target": "balance"
+      },
+      {
+        "id": "ledgerCheck-scoreNote",
+        "source": "ledgerCheck",
+        "target": "scoreNote"
+      },
+      {
+        "id": "merchant-combine",
+        "source": "merchant",
+        "target": "combine"
+      },
+      {
+        "id": "merchant-urgent",
+        "source": "merchant",
+        "target": "urgent"
+      },
+      {
+        "id": "scoreNote-combine",
+        "source": "scoreNote",
+        "target": "combine"
+      },
+      {
+        "id": "memo-combine",
+        "source": "memo",
+        "target": "combine"
+      },
+      {
+        "id": "memo-urgent",
+        "source": "memo",
+        "target": "urgent"
+      },
+      {
+        "id": "balance-combine",
+        "source": "balance",
+        "target": "combine"
+      },
+      {
+        "id": "balance-reserve",
+        "source": "balance",
+        "target": "reserve"
+      },
+      {
+        "id": "known-resolveFound",
+        "source": "known",
+        "target": "resolveFound"
+      },
+      {
+        "id": "combine-decision",
+        "source": "combine",
+        "target": "decision"
+      },
+      {
+        "id": "combine-feed",
+        "source": "combine",
+        "target": "feed"
+      },
+      {
+        "id": "resolveFound-decision",
+        "source": "resolveFound",
+        "target": "decision"
+      },
+      {
+        "id": "urgent-letter",
+        "source": "urgent",
+        "target": "letter"
+      },
+      {
+        "id": "decision-refund",
+        "source": "decision",
+        "target": "refund"
+      },
+      {
+        "id": "decision-deny",
+        "source": "decision",
+        "target": "deny"
+      },
+      {
+        "id": "decision-appeal",
+        "source": "decision",
+        "target": "appeal"
+      },
+      {
+        "id": "reserve-correct",
+        "source": "reserve",
+        "target": "correct"
+      },
+      {
+        "id": "feed-appeal",
+        "source": "feed",
+        "target": "appeal"
+      },
+      {
+        "id": "feed-monitor",
+        "source": "feed",
+        "target": "monitor"
+      },
+      {
+        "id": "refund-clear",
+        "source": "refund",
+        "target": "clear"
+      },
+      {
+        "id": "refund-letter",
+        "source": "refund",
+        "target": "letter"
+      },
+      {
+        "id": "deny-letter",
+        "source": "deny",
+        "target": "letter"
+      },
+      {
+        "id": "deny-history",
+        "source": "deny",
+        "target": "history"
+      },
+      {
+        "id": "correct-clear",
+        "source": "correct",
+        "target": "clear"
+      },
+      {
+        "id": "appeal-history",
+        "source": "appeal",
+        "target": "history"
+      },
+      {
+        "id": "appeal-monitor",
+        "source": "appeal",
+        "target": "monitor"
+      },
+      {
+        "id": "clear-close",
+        "source": "clear",
+        "target": "close"
+      },
+      {
+        "id": "letter-close",
+        "source": "letter",
+        "target": "close"
+      },
+      {
+        "id": "history-close",
+        "source": "history",
+        "target": "close"
+      },
+      {
+        "id": "close-end",
+        "source": "close",
+        "target": "end"
+      },
+      {
+        "id": "monitor-end",
+        "source": "monitor",
+        "target": "end"
+      },
+      {
+        "id": "merchant-bankProof",
+        "source": "merchant",
+        "target": "bankProof",
+        "label": "Request updated record"
+      },
+      {
+        "id": "appeal-evidence",
+        "source": "appeal",
+        "target": "evidence",
+        "label": "Reopen investigation"
+      },
+      {
+        "id": "clear-ledgerCheck",
+        "source": "clear",
+        "target": "ledgerCheck",
+        "label": "Retry reconciliation"
+      }
+    ]
+  },
+  "stress/service-provisioning": {
+    "version": 1,
+    "title": "Service provisioning and rollback",
+    "metadata": {
+      "description": "Six lanes with two successive fan-outs, cross-validation, a two-path rollout, nested feedback, and a separate audit branch."
+    },
+    "lanes": [
+      {
+        "id": "request",
+        "label": "Request desk"
+      },
+      {
+        "id": "data",
+        "label": "Data platform"
+      },
+      {
+        "id": "ops",
+        "label": "Operations"
+      },
+      {
+        "id": "security",
+        "label": "Security"
+      },
+      {
+        "id": "platform",
+        "label": "Platform"
+      },
+      {
+        "id": "network",
+        "label": "Network"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "audit",
+        "label": "Archive evidence",
+        "laneId": "request",
+        "type": "final"
+      },
+      {
+        "id": "exit",
+        "label": "Close change request",
+        "laneId": "ops",
+        "type": "merge"
+      },
+      {
+        "id": "verifyBackup",
+        "label": "Verify checkpoint",
+        "laneId": "data"
+      },
+      {
+        "id": "publish",
+        "label": "Publish availability",
+        "laneId": "request"
+      },
+      {
+        "id": "rollback",
+        "label": "Decide rollback",
+        "laneId": "platform",
+        "type": "decision"
+      },
+      {
+        "id": "verifyOps",
+        "label": "Check monitoring",
+        "laneId": "ops"
+      },
+      {
+        "id": "verifyData",
+        "label": "Check migrated data",
+        "laneId": "data"
+      },
+      {
+        "id": "verifyRules",
+        "label": "Check permissions",
+        "laneId": "security"
+      },
+      {
+        "id": "verifyApp",
+        "label": "Check service health",
+        "laneId": "platform"
+      },
+      {
+        "id": "probe",
+        "label": "Run public probe",
+        "laneId": "network"
+      },
+      {
+        "id": "manual",
+        "label": "Review maintenance window",
+        "laneId": "ops"
+      },
+      {
+        "id": "deploy",
+        "label": "Start deployment",
+        "laneId": "platform",
+        "type": "fork"
+      },
+      {
+        "id": "checkpoint",
+        "label": "Take database checkpoint",
+        "laneId": "data"
+      },
+      {
+        "id": "draftNotice",
+        "label": "Draft change notice",
+        "laneId": "request"
+      },
+      {
+        "id": "planJoin",
+        "label": "Approve plan bundle",
+        "laneId": "ops",
+        "type": "join"
+      },
+      {
+        "id": "dataPlan",
+        "label": "Plan data migration",
+        "laneId": "data"
+      },
+      {
+        "id": "netPlan",
+        "label": "Plan routes",
+        "laneId": "network"
+      },
+      {
+        "id": "aclPlan",
+        "label": "Plan access rules",
+        "laneId": "security"
+      },
+      {
+        "id": "appPlan",
+        "label": "Plan application",
+        "laneId": "platform"
+      },
+      {
+        "id": "classify",
+        "label": "Classify deployment",
+        "laneId": "ops",
+        "type": "decision"
+      },
+      {
+        "id": "ticket",
+        "label": "Register service request",
+        "laneId": "request",
+        "type": "initial"
+      },
+      {
+        "id": "prepare",
+        "label": "Start change planning",
+        "laneId": "platform",
+        "type": "fork"
+      },
+      {
+        "id": "exception",
+        "label": "Review exception",
+        "laneId": "request"
+      },
+      {
+        "id": "appCheck",
+        "label": "Validate capacity",
+        "laneId": "ops"
+      },
+      {
+        "id": "aclCheck",
+        "label": "Validate permissions",
+        "laneId": "security"
+      },
+      {
+        "id": "netCheck",
+        "label": "Validate connectivity",
+        "laneId": "network"
+      },
+      {
+        "id": "dataCheck",
+        "label": "Validate data policy",
+        "laneId": "data"
+      },
+      {
+        "id": "schedule",
+        "label": "Schedule change",
+        "laneId": "ops",
+        "type": "decision"
+      },
+      {
+        "id": "announce",
+        "label": "Announce change",
+        "laneId": "request"
+      },
+      {
+        "id": "prepRules",
+        "label": "Stage rules",
+        "laneId": "security"
+      },
+      {
+        "id": "service",
+        "label": "Deploy service",
+        "laneId": "platform"
+      },
+      {
+        "id": "rules",
+        "label": "Apply permissions",
+        "laneId": "security"
+      },
+      {
+        "id": "network",
+        "label": "Apply routes",
+        "laneId": "network"
+      },
+      {
+        "id": "database",
+        "label": "Migrate data",
+        "laneId": "data"
+      },
+      {
+        "id": "observe",
+        "label": "Start monitoring",
+        "laneId": "ops"
+      },
+      {
+        "id": "verify",
+        "label": "Evaluate deployment",
+        "laneId": "ops",
+        "type": "join"
+      },
+      {
+        "id": "evidence",
+        "label": "Collect change evidence",
+        "laneId": "request"
+      },
+      {
+        "id": "restore",
+        "label": "Restore prior data",
+        "laneId": "data"
+      },
+      {
+        "id": "removeRoutes",
+        "label": "Revert routes",
+        "laneId": "network"
+      },
+      {
+        "id": "approve",
+        "label": "Approve service",
+        "laneId": "security"
+      }
+    ],
+    "edges": [
+      {
+        "id": "ticket-classify",
+        "source": "ticket",
+        "target": "classify"
+      },
+      {
+        "id": "classify-prepare",
+        "source": "classify",
+        "target": "prepare"
+      },
+      {
+        "id": "classify-exception",
+        "source": "classify",
+        "target": "exception"
+      },
+      {
+        "id": "prepare-appPlan",
+        "source": "prepare",
+        "target": "appPlan"
+      },
+      {
+        "id": "prepare-aclPlan",
+        "source": "prepare",
+        "target": "aclPlan"
+      },
+      {
+        "id": "prepare-netPlan",
+        "source": "prepare",
+        "target": "netPlan"
+      },
+      {
+        "id": "prepare-dataPlan",
+        "source": "prepare",
+        "target": "dataPlan"
+      },
+      {
+        "id": "appPlan-appCheck",
+        "source": "appPlan",
+        "target": "appCheck"
+      },
+      {
+        "id": "appPlan-netCheck",
+        "source": "appPlan",
+        "target": "netCheck"
+      },
+      {
+        "id": "aclPlan-aclCheck",
+        "source": "aclPlan",
+        "target": "aclCheck"
+      },
+      {
+        "id": "aclPlan-appCheck",
+        "source": "aclPlan",
+        "target": "appCheck"
+      },
+      {
+        "id": "netPlan-netCheck",
+        "source": "netPlan",
+        "target": "netCheck"
+      },
+      {
+        "id": "netPlan-aclCheck",
+        "source": "netPlan",
+        "target": "aclCheck"
+      },
+      {
+        "id": "dataPlan-dataCheck",
+        "source": "dataPlan",
+        "target": "dataCheck"
+      },
+      {
+        "id": "dataPlan-aclCheck",
+        "source": "dataPlan",
+        "target": "aclCheck"
+      },
+      {
+        "id": "appCheck-planJoin",
+        "source": "appCheck",
+        "target": "planJoin"
+      },
+      {
+        "id": "appCheck-draftNotice",
+        "source": "appCheck",
+        "target": "draftNotice"
+      },
+      {
+        "id": "aclCheck-planJoin",
+        "source": "aclCheck",
+        "target": "planJoin"
+      },
+      {
+        "id": "netCheck-planJoin",
+        "source": "netCheck",
+        "target": "planJoin"
+      },
+      {
+        "id": "dataCheck-planJoin",
+        "source": "dataCheck",
+        "target": "planJoin"
+      },
+      {
+        "id": "dataCheck-checkpoint",
+        "source": "dataCheck",
+        "target": "checkpoint"
+      },
+      {
+        "id": "exception-draftNotice",
+        "source": "exception",
+        "target": "draftNotice"
+      },
+      {
+        "id": "exception-manual",
+        "source": "exception",
+        "target": "manual"
+      },
+      {
+        "id": "planJoin-schedule",
+        "source": "planJoin",
+        "target": "schedule"
+      },
+      {
+        "id": "planJoin-prepRules",
+        "source": "planJoin",
+        "target": "prepRules"
+      },
+      {
+        "id": "draftNotice-announce",
+        "source": "draftNotice",
+        "target": "announce"
+      },
+      {
+        "id": "checkpoint-database",
+        "source": "checkpoint",
+        "target": "database"
+      },
+      {
+        "id": "checkpoint-verifyBackup",
+        "source": "checkpoint",
+        "target": "verifyBackup"
+      },
+      {
+        "id": "schedule-deploy",
+        "source": "schedule",
+        "target": "deploy"
+      },
+      {
+        "id": "schedule-manual",
+        "source": "schedule",
+        "target": "manual"
+      },
+      {
+        "id": "announce-evidence",
+        "source": "announce",
+        "target": "evidence"
+      },
+      {
+        "id": "prepRules-rules",
+        "source": "prepRules",
+        "target": "rules"
+      },
+      {
+        "id": "manual-deploy",
+        "source": "manual",
+        "target": "deploy"
+      },
+      {
+        "id": "deploy-service",
+        "source": "deploy",
+        "target": "service"
+      },
+      {
+        "id": "deploy-rules",
+        "source": "deploy",
+        "target": "rules"
+      },
+      {
+        "id": "deploy-network",
+        "source": "deploy",
+        "target": "network"
+      },
+      {
+        "id": "deploy-database",
+        "source": "deploy",
+        "target": "database"
+      },
+      {
+        "id": "deploy-observe",
+        "source": "deploy",
+        "target": "observe"
+      },
+      {
+        "id": "service-verifyApp",
+        "source": "service",
+        "target": "verifyApp"
+      },
+      {
+        "id": "service-probe",
+        "source": "service",
+        "target": "probe"
+      },
+      {
+        "id": "rules-verifyRules",
+        "source": "rules",
+        "target": "verifyRules"
+      },
+      {
+        "id": "rules-verifyApp",
+        "source": "rules",
+        "target": "verifyApp"
+      },
+      {
+        "id": "network-probe",
+        "source": "network",
+        "target": "probe"
+      },
+      {
+        "id": "network-verifyRules",
+        "source": "network",
+        "target": "verifyRules"
+      },
+      {
+        "id": "database-verifyData",
+        "source": "database",
+        "target": "verifyData"
+      },
+      {
+        "id": "database-verifyApp",
+        "source": "database",
+        "target": "verifyApp"
+      },
+      {
+        "id": "observe-verifyOps",
+        "source": "observe",
+        "target": "verifyOps"
+      },
+      {
+        "id": "observe-verifyData",
+        "source": "observe",
+        "target": "verifyData"
+      },
+      {
+        "id": "probe-verify",
+        "source": "probe",
+        "target": "verify"
+      },
+      {
+        "id": "probe-evidence",
+        "source": "probe",
+        "target": "evidence"
+      },
+      {
+        "id": "verifyApp-verify",
+        "source": "verifyApp",
+        "target": "verify"
+      },
+      {
+        "id": "verifyRules-verify",
+        "source": "verifyRules",
+        "target": "verify"
+      },
+      {
+        "id": "verifyData-verify",
+        "source": "verifyData",
+        "target": "verify"
+      },
+      {
+        "id": "verifyOps-verify",
+        "source": "verifyOps",
+        "target": "verify"
+      },
+      {
+        "id": "verifyOps-evidence",
+        "source": "verifyOps",
+        "target": "evidence"
+      },
+      {
+        "id": "verify-rollback",
+        "source": "verify",
+        "target": "rollback"
+      },
+      {
+        "id": "verify-publish",
+        "source": "verify",
+        "target": "publish"
+      },
+      {
+        "id": "evidence-audit",
+        "source": "evidence",
+        "target": "audit"
+      },
+      {
+        "id": "rollback-restore",
+        "source": "rollback",
+        "target": "restore"
+      },
+      {
+        "id": "rollback-removeRoutes",
+        "source": "rollback",
+        "target": "removeRoutes"
+      },
+      {
+        "id": "rollback-verifyBackup",
+        "source": "rollback",
+        "target": "verifyBackup"
+      },
+      {
+        "id": "verifyBackup-restore",
+        "source": "verifyBackup",
+        "target": "restore"
+      },
+      {
+        "id": "publish-approve",
+        "source": "publish",
+        "target": "approve"
+      },
+      {
+        "id": "publish-audit",
+        "source": "publish",
+        "target": "audit"
+      },
+      {
+        "id": "restore-exit",
+        "source": "restore",
+        "target": "exit"
+      },
+      {
+        "id": "removeRoutes-exit",
+        "source": "removeRoutes",
+        "target": "exit"
+      },
+      {
+        "id": "approve-exit",
+        "source": "approve",
+        "target": "exit"
+      },
+      {
+        "id": "restore-database",
+        "source": "restore",
+        "target": "database",
+        "label": "Retry migration"
+      },
+      {
+        "id": "verifyRules-prepRules",
+        "source": "verifyRules",
+        "target": "prepRules",
+        "label": "Revise rules"
+      },
+      {
+        "id": "manual-schedule",
+        "source": "manual",
+        "target": "schedule",
+        "label": "Reschedule"
+      }
+    ]
+  },
+  "stress/emergency-coordination": {
+    "version": 1,
+    "title": "Regional emergency coordination",
+    "metadata": {
+      "description": "Eight lanes with a dense response fan-out, long handoffs, competing return paths, a self-loop, and an independent radio check."
+    },
+    "lanes": [
+      {
+        "id": "control",
+        "label": "Control center"
+      },
+      {
+        "id": "relief",
+        "label": "Relief"
+      },
+      {
+        "id": "medic",
+        "label": "Medical"
+      },
+      {
+        "id": "public",
+        "label": "Public information"
+      },
+      {
+        "id": "fire",
+        "label": "Fire and rescue"
+      },
+      {
+        "id": "logistics",
+        "label": "Logistics"
+      },
+      {
+        "id": "police",
+        "label": "Police"
+      },
+      {
+        "id": "utilities",
+        "label": "Utilities"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "reportOut",
+        "label": "Publish situation report",
+        "laneId": "public"
+      },
+      {
+        "id": "patients",
+        "label": "Archive medical records",
+        "laneId": "medic"
+      },
+      {
+        "id": "archive",
+        "label": "Archive relief records",
+        "laneId": "relief"
+      },
+      {
+        "id": "finish",
+        "label": "Approve all-clear",
+        "laneId": "control",
+        "type": "join"
+      },
+      {
+        "id": "followup",
+        "label": "Plan medical follow-up",
+        "laneId": "medic"
+      },
+      {
+        "id": "standdown",
+        "label": "Stand down rescue",
+        "laneId": "fire"
+      },
+      {
+        "id": "resume",
+        "label": "Restore utility service",
+        "laneId": "utilities"
+      },
+      {
+        "id": "recover",
+        "label": "Authorize recovery",
+        "laneId": "control",
+        "type": "decision"
+      },
+      {
+        "id": "register",
+        "label": "Register evacuees",
+        "laneId": "relief"
+      },
+      {
+        "id": "broadcast",
+        "label": "Issue public alert",
+        "laneId": "public"
+      },
+      {
+        "id": "repair",
+        "label": "Plan repair",
+        "laneId": "utilities"
+      },
+      {
+        "id": "supply",
+        "label": "Confirm delivery",
+        "laneId": "logistics"
+      },
+      {
+        "id": "transfer",
+        "label": "Transfer patients",
+        "laneId": "medic"
+      },
+      {
+        "id": "access",
+        "label": "Verify access routes",
+        "laneId": "police"
+      },
+      {
+        "id": "hazard",
+        "label": "Verify containment",
+        "laneId": "fire"
+      },
+      {
+        "id": "draft",
+        "label": "Draft public alert",
+        "laneId": "public"
+      },
+      {
+        "id": "outages",
+        "label": "Map utility outages",
+        "laneId": "utilities"
+      },
+      {
+        "id": "stock",
+        "label": "Check supply levels",
+        "laneId": "logistics"
+      },
+      {
+        "id": "triage",
+        "label": "Triage casualties",
+        "laneId": "medic"
+      },
+      {
+        "id": "secure",
+        "label": "Secure perimeter",
+        "laneId": "police"
+      },
+      {
+        "id": "scene",
+        "label": "Assess fire scene",
+        "laneId": "fire"
+      },
+      {
+        "id": "radio",
+        "label": "Check radio standby",
+        "laneId": "police",
+        "type": "initial"
+      },
+      {
+        "id": "size",
+        "label": "Classify incident",
+        "laneId": "control",
+        "type": "decision"
+      },
+      {
+        "id": "alarm",
+        "label": "Receive alarm",
+        "laneId": "control",
+        "type": "initial"
+      },
+      {
+        "id": "mobilize",
+        "label": "Mobilize teams",
+        "laneId": "control",
+        "type": "fork"
+      },
+      {
+        "id": "local",
+        "label": "Open local response",
+        "laneId": "fire"
+      },
+      {
+        "id": "radioLog",
+        "label": "Log radio readiness",
+        "laneId": "police",
+        "type": "final"
+      },
+      {
+        "id": "contain",
+        "label": "Contain hazard",
+        "laneId": "fire"
+      },
+      {
+        "id": "divert",
+        "label": "Divert traffic",
+        "laneId": "police"
+      },
+      {
+        "id": "treat",
+        "label": "Stabilize casualties",
+        "laneId": "medic"
+      },
+      {
+        "id": "ship",
+        "label": "Dispatch supplies",
+        "laneId": "logistics"
+      },
+      {
+        "id": "isolate",
+        "label": "Isolate utilities",
+        "laneId": "utilities"
+      },
+      {
+        "id": "shelter",
+        "label": "Open relief shelter",
+        "laneId": "relief"
+      },
+      {
+        "id": "status",
+        "label": "Combine field status",
+        "laneId": "control",
+        "type": "join"
+      },
+      {
+        "id": "relocate",
+        "label": "Relocate evacuees",
+        "laneId": "relief"
+      },
+      {
+        "id": "care",
+        "label": "Confirm patient care",
+        "laneId": "medic"
+      },
+      {
+        "id": "spares",
+        "label": "Dispatch repair kit",
+        "laneId": "logistics"
+      },
+      {
+        "id": "report",
+        "label": "Prepare situation report",
+        "laneId": "public"
+      },
+      {
+        "id": "roads",
+        "label": "Reopen roads",
+        "laneId": "police"
+      },
+      {
+        "id": "release",
+        "label": "Release relief staff",
+        "laneId": "relief"
+      },
+      {
+        "id": "confirm",
+        "label": "Confirm utility repairs",
+        "laneId": "utilities"
+      },
+      {
+        "id": "reclaim",
+        "label": "Recover unused kits",
+        "laneId": "logistics"
+      },
+      {
+        "id": "allclear",
+        "label": "Prepare all-clear",
+        "laneId": "public"
+      },
+      {
+        "id": "publicEnd",
+        "label": "Issue all-clear",
+        "laneId": "public",
+        "type": "final"
+      },
+      {
+        "id": "close",
+        "label": "Close incident log",
+        "laneId": "control",
+        "type": "final"
+      },
+      {
+        "id": "inventory",
+        "label": "Update inventory",
+        "laneId": "logistics",
+        "type": "final"
+      }
+    ],
+    "edges": [
+      {
+        "id": "alarm-size",
+        "source": "alarm",
+        "target": "size"
+      },
+      {
+        "id": "size-mobilize",
+        "source": "size",
+        "target": "mobilize"
+      },
+      {
+        "id": "size-local",
+        "source": "size",
+        "target": "local"
+      },
+      {
+        "id": "radio-radioLog",
+        "source": "radio",
+        "target": "radioLog"
+      },
+      {
+        "id": "mobilize-scene",
+        "source": "mobilize",
+        "target": "scene"
+      },
+      {
+        "id": "mobilize-secure",
+        "source": "mobilize",
+        "target": "secure"
+      },
+      {
+        "id": "mobilize-triage",
+        "source": "mobilize",
+        "target": "triage"
+      },
+      {
+        "id": "mobilize-stock",
+        "source": "mobilize",
+        "target": "stock"
+      },
+      {
+        "id": "mobilize-outages",
+        "source": "mobilize",
+        "target": "outages"
+      },
+      {
+        "id": "mobilize-draft",
+        "source": "mobilize",
+        "target": "draft"
+      },
+      {
+        "id": "mobilize-shelter",
+        "source": "mobilize",
+        "target": "shelter"
+      },
+      {
+        "id": "local-scene",
+        "source": "local",
+        "target": "scene"
+      },
+      {
+        "id": "local-contain",
+        "source": "local",
+        "target": "contain"
+      },
+      {
+        "id": "scene-contain",
+        "source": "scene",
+        "target": "contain"
+      },
+      {
+        "id": "scene-divert",
+        "source": "scene",
+        "target": "divert"
+      },
+      {
+        "id": "secure-divert",
+        "source": "secure",
+        "target": "divert"
+      },
+      {
+        "id": "secure-shelter",
+        "source": "secure",
+        "target": "shelter"
+      },
+      {
+        "id": "triage-treat",
+        "source": "triage",
+        "target": "treat"
+      },
+      {
+        "id": "triage-ship",
+        "source": "triage",
+        "target": "ship"
+      },
+      {
+        "id": "stock-ship",
+        "source": "stock",
+        "target": "ship"
+      },
+      {
+        "id": "stock-shelter",
+        "source": "stock",
+        "target": "shelter"
+      },
+      {
+        "id": "outages-isolate",
+        "source": "outages",
+        "target": "isolate"
+      },
+      {
+        "id": "outages-contain",
+        "source": "outages",
+        "target": "contain"
+      },
+      {
+        "id": "draft-broadcast",
+        "source": "draft",
+        "target": "broadcast"
+      },
+      {
+        "id": "contain-hazard",
+        "source": "contain",
+        "target": "hazard"
+      },
+      {
+        "id": "contain-access",
+        "source": "contain",
+        "target": "access"
+      },
+      {
+        "id": "divert-access",
+        "source": "divert",
+        "target": "access"
+      },
+      {
+        "id": "divert-transfer",
+        "source": "divert",
+        "target": "transfer"
+      },
+      {
+        "id": "treat-transfer",
+        "source": "treat",
+        "target": "transfer"
+      },
+      {
+        "id": "treat-supply",
+        "source": "treat",
+        "target": "supply"
+      },
+      {
+        "id": "ship-supply",
+        "source": "ship",
+        "target": "supply"
+      },
+      {
+        "id": "ship-transfer",
+        "source": "ship",
+        "target": "transfer"
+      },
+      {
+        "id": "isolate-repair",
+        "source": "isolate",
+        "target": "repair"
+      },
+      {
+        "id": "isolate-hazard",
+        "source": "isolate",
+        "target": "hazard"
+      },
+      {
+        "id": "shelter-register",
+        "source": "shelter",
+        "target": "register"
+      },
+      {
+        "id": "shelter-broadcast",
+        "source": "shelter",
+        "target": "broadcast"
+      },
+      {
+        "id": "hazard-status",
+        "source": "hazard",
+        "target": "status"
+      },
+      {
+        "id": "hazard-report",
+        "source": "hazard",
+        "target": "report"
+      },
+      {
+        "id": "access-status",
+        "source": "access",
+        "target": "status"
+      },
+      {
+        "id": "access-relocate",
+        "source": "access",
+        "target": "relocate"
+      },
+      {
+        "id": "transfer-status",
+        "source": "transfer",
+        "target": "status"
+      },
+      {
+        "id": "transfer-care",
+        "source": "transfer",
+        "target": "care"
+      },
+      {
+        "id": "supply-status",
+        "source": "supply",
+        "target": "status"
+      },
+      {
+        "id": "supply-spares",
+        "source": "supply",
+        "target": "spares"
+      },
+      {
+        "id": "repair-resume",
+        "source": "repair",
+        "target": "resume"
+      },
+      {
+        "id": "repair-spares",
+        "source": "repair",
+        "target": "spares"
+      },
+      {
+        "id": "broadcast-report",
+        "source": "broadcast",
+        "target": "report"
+      },
+      {
+        "id": "register-relocate",
+        "source": "register",
+        "target": "relocate"
+      },
+      {
+        "id": "register-status",
+        "source": "register",
+        "target": "status"
+      },
+      {
+        "id": "status-recover",
+        "source": "status",
+        "target": "recover"
+      },
+      {
+        "id": "relocate-release",
+        "source": "relocate",
+        "target": "release"
+      },
+      {
+        "id": "relocate-report",
+        "source": "relocate",
+        "target": "report"
+      },
+      {
+        "id": "care-followup",
+        "source": "care",
+        "target": "followup"
+      },
+      {
+        "id": "care-report",
+        "source": "care",
+        "target": "report"
+      },
+      {
+        "id": "spares-resume",
+        "source": "spares",
+        "target": "resume"
+      },
+      {
+        "id": "report-reportOut",
+        "source": "report",
+        "target": "reportOut"
+      },
+      {
+        "id": "report-allclear",
+        "source": "report",
+        "target": "allclear"
+      },
+      {
+        "id": "recover-standdown",
+        "source": "recover",
+        "target": "standdown"
+      },
+      {
+        "id": "recover-roads",
+        "source": "recover",
+        "target": "roads"
+      },
+      {
+        "id": "recover-allclear",
+        "source": "recover",
+        "target": "allclear"
+      },
+      {
+        "id": "resume-confirm",
+        "source": "resume",
+        "target": "confirm"
+      },
+      {
+        "id": "standdown-reclaim",
+        "source": "standdown",
+        "target": "reclaim"
+      },
+      {
+        "id": "standdown-roads",
+        "source": "standdown",
+        "target": "roads"
+      },
+      {
+        "id": "followup-patients",
+        "source": "followup",
+        "target": "patients"
+      },
+      {
+        "id": "roads-finish",
+        "source": "roads",
+        "target": "finish"
+      },
+      {
+        "id": "release-archive",
+        "source": "release",
+        "target": "archive"
+      },
+      {
+        "id": "release-finish",
+        "source": "release",
+        "target": "finish"
+      },
+      {
+        "id": "confirm-finish",
+        "source": "confirm",
+        "target": "finish"
+      },
+      {
+        "id": "reclaim-inventory",
+        "source": "reclaim",
+        "target": "inventory"
+      },
+      {
+        "id": "reclaim-finish",
+        "source": "reclaim",
+        "target": "finish"
+      },
+      {
+        "id": "allclear-finish",
+        "source": "allclear",
+        "target": "finish"
+      },
+      {
+        "id": "finish-publicEnd",
+        "source": "finish",
+        "target": "publicEnd"
+      },
+      {
+        "id": "finish-close",
+        "source": "finish",
+        "target": "close"
+      },
+      {
+        "id": "archive-close",
+        "source": "archive",
+        "target": "close"
+      },
+      {
+        "id": "patients-close",
+        "source": "patients",
+        "target": "close"
+      },
+      {
+        "id": "reportOut-publicEnd",
+        "source": "reportOut",
+        "target": "publicEnd"
+      },
+      {
+        "id": "hazard-contain",
+        "source": "hazard",
+        "target": "contain",
+        "label": "Contain again"
+      },
+      {
+        "id": "transfer-triage",
+        "source": "transfer",
+        "target": "triage",
+        "label": "Re-triage"
+      },
+      {
+        "id": "confirm-isolate",
+        "source": "confirm",
+        "target": "isolate",
+        "label": "Isolate again"
+      },
+      {
+        "id": "report-report",
+        "source": "report",
+        "target": "report",
+        "label": "Repeat review"
+      },
+      {
+        "id": "recover-mobilize",
+        "source": "recover",
+        "target": "mobilize",
+        "label": "Escalate response"
+      }
+    ]
+  }
+}
+  </script>
+  <script>
+(() => {
+  // src/geometry.js
+  var EPSILON = 1e-7;
+  var center = (node) => ({ x: node.x + node.width / 2, y: node.y + node.height / 2 });
+  var clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  var samePoint = (a, b) => a.x === b.x && a.y === b.y;
+  var distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  var segments = (route) => route.slice(1).map((point, index) => [route[index], point]);
+  var cross = (a, b) => a.x * b.y - a.y * b.x;
+  var vector = (a, b) => ({ x: b.x - a.x, y: b.y - a.y });
+  function boundaryPoint(node, toward, fallback = "bottom") {
+    const middle = center(node);
+    const dx = toward.x - middle.x;
+    const dy = toward.y - middle.y;
+    const scale = Math.max(Math.abs(dx) / (node.width / 2), Math.abs(dy) / (node.height / 2));
+    if (scale === 0) return { x: middle.x, y: fallback === "bottom" ? node.y + node.height : node.y };
+    return { x: middle.x + dx / scale, y: middle.y + dy / scale };
+  }
+  function compactRoute(points) {
+    const route = [];
+    for (const point of points) {
+      const last = route.at(-1);
+      if (last && samePoint(last, point)) continue;
+      const previous = route.at(-2);
+      if (previous) {
+        const incoming = vector(previous, last);
+        const outgoing = vector(last, point);
+        if (Math.abs(cross(incoming, outgoing)) < EPSILON && incoming.x * outgoing.x + incoming.y * outgoing.y > 0) route.pop();
+      }
+      route.push(point);
+    }
+    return route;
+  }
+  function segmentHitsBox(a, b, box) {
+    let low = 0;
+    let high = 1;
+    for (const [axis, size] of [["x", "width"], ["y", "height"]]) {
+      const delta = b[axis] - a[axis];
+      const min = box[axis] + EPSILON;
+      const max = box[axis] + box[size] - EPSILON;
+      if (min > max) return false;
+      if (delta === 0) {
+        if (a[axis] < min || a[axis] > max) return false;
+        continue;
+      }
+      const t1 = (min - a[axis]) / delta;
+      const t2 = (max - a[axis]) / delta;
+      low = Math.max(low, Math.min(t1, t2));
+      high = Math.min(high, Math.max(t1, t2));
+      if (low > high) return false;
+    }
+    return true;
+  }
+  function overlaps(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  }
+  function intersection(a, b, c, d) {
+    const ab = vector(a, b);
+    const cd = vector(c, d);
+    const divisor = cross(ab, cd);
+    if (Math.abs(divisor) < EPSILON) return null;
+    const ac = vector(a, c);
+    const t = cross(ac, cd) / divisor;
+    const u = cross(ac, ab) / divisor;
+    if (t < -EPSILON || t > 1 + EPSILON || u < -EPSILON || u > 1 + EPSILON) return null;
+    return { x: a.x + ab.x * t, y: a.y + ab.y * t, t, u };
+  }
+  function crossingRays(route, index, parameter, point) {
+    if (parameter <= EPSILON && index === 0) return null;
+    if (parameter >= 1 - EPSILON && index === route.length - 2) return null;
+    const before = route[parameter <= EPSILON ? index - 1 : index];
+    const after = route[parameter >= 1 - EPSILON ? index + 2 : index + 1];
+    return [before, after].map((end) => {
+      const angle = Math.atan2(end.y - point.y, end.x - point.x);
+      return (angle + 2 * Math.PI) % (2 * Math.PI);
+    });
+  }
+  function crossingCount(first, second) {
+    const crossings = /* @__PURE__ */ new Set();
+    for (let i = 0; i < first.length - 1; i++) {
+      for (let j = 0; j < second.length - 1; j++) {
+        const point = intersection(first[i], first[i + 1], second[j], second[j + 1]);
+        if (!point) continue;
+        const raysA = crossingRays(first, i, point.t, point);
+        const raysB = crossingRays(second, j, point.u, point);
+        if (!raysA || !raysB) continue;
+        const rays = [...raysA.map((angle) => ({ angle, edge: 0 })), ...raysB.map((angle) => ({ angle, edge: 1 }))].sort((a, b) => a.angle - b.angle);
+        if (rays.every((ray, index) => {
+          const next = rays[(index + 1) % 4];
+          return ray.edge !== next.edge && (next.angle - ray.angle + 2 * Math.PI) % (2 * Math.PI) > EPSILON;
+        })) crossings.add(`${point.x.toFixed(6)},${point.y.toFixed(6)}`);
+      }
+    }
+    return crossings.size;
+  }
+  function orthogonalProfile(route) {
+    const profile = { horizontal: [], vertical: [], left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (let i = 0; i < route.length; i++) {
+      const { x, y } = route[i];
+      profile.left = Math.min(profile.left, x);
+      profile.right = Math.max(profile.right, x);
+      profile.top = Math.min(profile.top, y);
+      profile.bottom = Math.max(profile.bottom, y);
+      if (!i) continue;
+      const a = route[i - 1];
+      const horizontal = a.y === y;
+      const min = horizontal ? Math.min(a.x, x) : Math.min(a.y, y);
+      const max = horizontal ? Math.max(a.x, x) : Math.max(a.y, y);
+      const tolerance = (max - min) * EPSILON;
+      profile[horizontal ? "horizontal" : "vertical"].push({
+        at: horizontal ? y : x,
+        min,
+        max,
+        insideMin: min + tolerance,
+        insideMax: max - tolerance
+      });
+    }
+    return profile;
+  }
+  function orthogonalInteractions(first, second) {
+    if (first.right < second.left || second.right < first.left || first.bottom < second.top || second.bottom < first.top) return { crossings: 0, shared: 0 };
+    let points;
+    for (const [horizontal, vertical] of [[first.horizontal, second.vertical], [second.horizontal, first.vertical]]) {
+      for (const h of horizontal) {
+        for (const v of vertical) {
+          if (v.at <= h.insideMin || v.at >= h.insideMax || h.at <= v.insideMin || h.at >= v.insideMax) continue;
+          points ??= /* @__PURE__ */ new Set();
+          points.add(`${v.at.toFixed(6)},${h.at.toFixed(6)}`);
+        }
+      }
+    }
+    let shared = 0;
+    for (const [from, to] of [[first.horizontal, second.horizontal], [first.vertical, second.vertical]]) {
+      for (const a of from) {
+        for (const b of to) {
+          if (a.at === b.at) shared += Math.max(0, Math.min(a.max, b.max) - Math.max(a.min, b.min));
+        }
+      }
+    }
+    return { crossings: points?.size ?? 0, shared };
+  }
+  function routeLength(route) {
+    return segments(route).reduce((sum, [a, b]) => sum + distance(a, b), 0);
+  }
+  function contentBounds(diagram) {
+    const xs = [0, diagram.layout.width];
+    const ys = [0, diagram.layout.height];
+    for (const edge of diagram.edges) {
+      for (const point of edge.route) {
+        xs.push(point.x);
+        ys.push(point.y);
+      }
+    }
+    const left = xs.reduce((a, b) => Math.min(a, b));
+    const right = xs.reduce((a, b) => Math.max(a, b));
+    const top = ys.reduce((a, b) => Math.min(a, b));
+    const bottom = ys.reduce((a, b) => Math.max(a, b));
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  }
+
+  // src/model.js
+  var VERSION = 1;
+  var NODE_WIDTH = 148;
+  var NODE_HEIGHT = 44;
+  var LANE_HEADER = 44;
+  var LANE_PADDING = 20;
+  var own = (object, key) => Object.hasOwn(object, key);
+  var record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  var id = (value) => typeof value === "string" && value.trim().length > 0;
+  var number = (value) => Number.isFinite(value) && Math.abs(value) <= 1e9;
+  var positive = (value) => number(value) && value > 0;
+  function requireThat(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  function entities(array, kind, validate) {
+    requireThat(Array.isArray(array), `${kind} must be an array.`);
+    const ids = /* @__PURE__ */ new Set();
+    for (const item of array) {
+      requireThat(record(item) && id(item.id), `Each ${kind} entry needs a nonempty string ID.`);
+      requireThat(!ids.has(item.id), `Duplicate ${kind} ID "${item.id}".`);
+      ids.add(item.id);
+      if (own(item, "label")) requireThat(typeof item.label === "string", `"${item.id}" needs a text label.`);
+      validate(item);
+    }
+    return ids;
+  }
+  function validateSize(item, full) {
+    for (const key of ["width", "height"]) {
+      if (full || own(item, key)) requireThat(positive(item[key]), `"${item.id}" needs a positive ${key}.`);
+    }
+  }
+  function validatePosition(item, full) {
+    for (const key of ["x", "y"]) {
+      if (full) requireThat(number(item[key]) && item[key] >= 0, `"${item.id}" needs a nonnegative ${key}.`);
+      else requireThat(!own(item, key), "Partial layout detected. Supply the complete layout or omit coordinates and routes.");
+    }
+  }
+  function validateDiagram(input) {
+    requireThat(record(input), "The diagram must be a JSON object.");
+    requireThat(!own(input, "version") || input.version === VERSION, "Unsupported diagram version. Expected version 1.");
+    requireThat(!own(input, "title") || typeof input.title === "string", "The diagram title must be text.");
+    const full = own(input, "layout");
+    if (full) {
+      requireThat(
+        record(input.layout) && positive(input.layout.width) && positive(input.layout.height),
+        "Layout needs positive width and height."
+      );
+      if (own(input.layout, "manual")) requireThat(typeof input.layout.manual === "boolean", "Layout manual flag must be true or false.");
+    }
+    const laneIds = entities(input.lanes, "lane", (lane) => {
+      validateSize(lane, full);
+      validatePosition(lane, full);
+      if (full) requireThat(lane.height > LANE_HEADER, `Lane "${lane.id}" is shorter than its header.`);
+    });
+    requireThat(laneIds.size > 0, "At least one swimlane is required.");
+    const lanes = new Map(input.lanes.map((lane) => [lane.id, lane]));
+    if (full) {
+      const first = input.lanes[0];
+      let right = 0;
+      for (const lane of input.lanes) {
+        requireThat(
+          lane.x >= right && lane.y === first.y && lane.height === first.height,
+          "Swimlanes must be ordered left to right, with aligned tops and bottoms."
+        );
+        requireThat(
+          lane.x + lane.width <= input.layout.width && lane.y + lane.height <= input.layout.height,
+          `Lane "${lane.id}" lies outside the layout.`
+        );
+        right = lane.x + lane.width;
+      }
+    }
+    const nodeIds = entities(input.nodes, "node", (node) => {
+      const lane = lanes.get(node.laneId);
+      requireThat(lane, `Node "${node.id}" refers to an unknown swimlane.`);
+      validateSize(node, full);
+      validatePosition(node, full);
+      if (full) requireThat(
+        node.x >= lane.x && node.x + node.width <= lane.x + lane.width && node.y >= lane.y + LANE_HEADER && node.y + node.height <= lane.y + lane.height,
+        `Node "${node.id}" lies outside its swimlane body.`
+      );
+    });
+    entities(input.edges, "edge", (edge) => {
+      requireThat(nodeIds.has(edge.source) && nodeIds.has(edge.target), `Edge "${edge.id}" refers to an unknown node.`);
+      if (full) requireThat(
+        Array.isArray(edge.route) && edge.route.length >= 2 && edge.route.every((point) => record(point) && number(point.x) && number(point.y)),
+        `Edge "${edge.id}" needs a route with at least two finite points.`
+      );
+      else requireThat(!own(edge, "route"), "Partial layout detected. Supply the complete layout or omit coordinates and routes.");
+    });
+    return { version: VERSION, title: "Untitled diagram", ...structuredClone(input) };
+  }
+  function parseDiagram(json) {
+    let input;
+    try {
+      input = JSON.parse(json);
+    } catch {
+      throw new Error("This file does not contain valid JSON.");
+    }
+    return validateDiagram(input);
+  }
+
+  // src/editor.js
+  function blankDiagram(title = "Untitled diagram") {
+    return {
+      version: 1,
+      title,
+      lanes: [{ id: "lane-1", label: "Activity", x: 42, y: 24, width: 260, height: 400 }],
+      nodes: [],
+      edges: [],
+      layout: { width: 344, height: 448, manual: false }
+    };
+  }
+  var History = class {
+    constructor(diagram) {
+      this.reset(diagram);
+    }
+    reset(diagram) {
+      this.current = diagram;
+      this.past = [];
+      this.future = [];
+    }
+    commit(diagram) {
+      if (diagram === this.current) return false;
+      this.past.push(this.current);
+      if (this.past.length > 100) this.past.shift();
+      this.current = diagram;
+      this.future = [];
+      return true;
+    }
+    undo() {
+      if (!this.past.length) return;
+      this.future.push(this.current);
+      this.current = this.past.pop();
+    }
+    redo() {
+      if (!this.future.length) return;
+      this.past.push(this.current);
+      this.current = this.future.pop();
+    }
+  };
+  function edited(diagram, changes, topology = false) {
+    const layout = { ...diagram.layout, ...changes.layout, manual: true };
+    if (topology) delete layout.baseline;
+    return { ...diagram, ...changes, layout };
+  }
+  function nextId(items, prefix) {
+    const ids = new Set(items.map((item) => item.id));
+    let index = 1;
+    while (ids.has(`${prefix}-${index}`)) index++;
+    return `${prefix}-${index}`;
+  }
+  function initialRoute(source, target2) {
+    if (source.id !== target2.id) {
+      return [boundaryPoint(source, center(target2)), boundaryPoint(target2, center(source), "top")];
+    }
+    const c = center(source);
+    const right = source.x + source.width + 20;
+    return [
+      { x: c.x, y: source.y + source.height },
+      { x: c.x, y: source.y + source.height + 16 },
+      { x: right, y: source.y + source.height + 16 },
+      { x: right, y: c.y },
+      { x: source.x + source.width, y: c.y }
+    ];
+  }
+  function stretchLanes(diagram, height) {
+    const current2 = diagram.lanes[0].height;
+    return {
+      lanes: diagram.lanes.map((lane) => ({ ...lane, height })),
+      layout: { height: diagram.layout.height + height - current2 }
+    };
+  }
+  function addLane(diagram, label) {
+    const last = diagram.lanes.at(-1);
+    const lane = {
+      id: nextId(diagram.lanes, "lane"),
+      label,
+      x: last.x + last.width,
+      y: last.y,
+      width: 240,
+      height: last.height
+    };
+    return {
+      diagram: edited(diagram, { lanes: [...diagram.lanes, lane], layout: { width: diagram.layout.width + lane.width } }, true),
+      id: lane.id
+    };
+  }
+  function addNode(diagram, laneId, label) {
+    const lane = diagram.lanes.find((entry) => entry.id === laneId);
+    if (!lane) return { diagram };
+    const width = Math.min(NODE_WIDTH, lane.width - Math.min(24, lane.width / 4));
+    const x = lane.x + (lane.width - width) / 2;
+    const occupied = diagram.nodes.filter((node2) => node2.laneId === laneId && node2.x + node2.width + 12 > x && x + width + 12 > node2.x).sort((a, b) => a.y - b.y);
+    let y = lane.y + LANE_HEADER + LANE_PADDING;
+    for (const node2 of occupied) {
+      if (y + NODE_HEIGHT + 12 <= node2.y) break;
+      y = Math.max(y, node2.y + node2.height + 12);
+    }
+    const node = { id: nextId(diagram.nodes, "node"), laneId, label, x, y, width, height: NODE_HEIGHT };
+    const height = y + NODE_HEIGHT + LANE_PADDING - lane.y;
+    const expanded = height > lane.height ? stretchLanes(diagram, height) : {};
+    return { diagram: edited(diagram, { ...expanded, nodes: [...diagram.nodes, node] }, true), id: node.id };
+  }
+  function addEdge(diagram, sourceId, targetId) {
+    const source = diagram.nodes.find((node) => node.id === sourceId);
+    const target2 = diagram.nodes.find((node) => node.id === targetId);
+    if (!source || !target2) return { diagram };
+    const edge = { id: nextId(diagram.edges, "edge"), source: sourceId, target: targetId, route: initialRoute(source, target2) };
+    return { diagram: edited(diagram, { edges: [...diagram.edges, edge] }, true), id: edge.id };
+  }
+  function removeSelection(diagram, selection) {
+    if (selection?.kind === "edge") {
+      return edited(diagram, { edges: diagram.edges.filter((edge) => edge.id !== selection.id) }, true);
+    }
+    if (selection?.kind === "node") {
+      return edited(diagram, {
+        nodes: diagram.nodes.filter((node) => node.id !== selection.id),
+        edges: diagram.edges.filter((edge) => edge.source !== selection.id && edge.target !== selection.id)
+      }, true);
+    }
+    return diagram;
+  }
+  function moveNode(diagram, id2, x, y) {
+    const source = diagram.nodes.find((node) => node.id === id2);
+    const lane = diagram.lanes.find((entry) => entry.id === source.laneId);
+    const moved = {
+      ...source,
+      x: clamp(x, lane.x, lane.x + lane.width - source.width),
+      y: clamp(y, lane.y + LANE_HEADER, lane.y + lane.height - source.height)
+    };
+    if (samePoint(moved, source)) return diagram;
+    const nodes = diagram.nodes.map((node) => node.id === id2 ? moved : node);
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const edges = diagram.edges.map((edge) => {
+      if (edge.source !== id2 && edge.target !== id2) return edge;
+      if (edge.route.length < 3) return { ...edge, route: initialRoute(byId.get(edge.source), byId.get(edge.target)) };
+      const route = [...edge.route];
+      if (edge.source === id2) route[0] = boundaryPoint(moved, route[1]);
+      if (edge.target === id2) route[route.length - 1] = boundaryPoint(moved, route.at(-2), "top");
+      return { ...edge, route };
+    });
+    return edited(diagram, { nodes, edges });
+  }
+  function applyLanePositions(diagram, ordered) {
+    const oldById = new Map(diagram.lanes.map((lane) => [lane.id, lane]));
+    let x = diagram.lanes[0].x;
+    const shifts = /* @__PURE__ */ new Map();
+    const lanes = ordered.map((lane, index) => {
+      const old = oldById.get(lane.id);
+      shifts.set(lane.id, x - old.x);
+      const positioned = { ...lane, x };
+      const oldSlot = diagram.lanes[index];
+      const next = diagram.lanes[index + 1];
+      x += lane.width + (next ? next.x - oldSlot.x - oldSlot.width : 0);
+      return positioned;
+    });
+    const byNode = new Map(diagram.nodes.map((node) => [node.id, node.laneId]));
+    const nodes = diagram.nodes.map((node) => ({ ...node, x: node.x + shifts.get(node.laneId) }));
+    const previousRight = diagram.lanes.at(-1).x + diagram.lanes.at(-1).width;
+    const edges = diagram.edges.map((edge) => {
+      const route = edge.route.map((point, index) => {
+        let laneId;
+        if (index === 0) laneId = byNode.get(edge.source);
+        else if (index === edge.route.length - 1) laneId = byNode.get(edge.target);
+        else laneId = diagram.lanes.find((lane) => point.x >= lane.x && point.x < lane.x + lane.width)?.id;
+        const shift = laneId ? shifts.get(laneId) : point.x >= previousRight ? x - previousRight : 0;
+        return { ...point, x: point.x + shift };
+      });
+      return { ...edge, route };
+    });
+    return edited(diagram, { lanes, nodes, edges, layout: { width: diagram.layout.width + x - previousRight } });
+  }
+  function reorderLane(diagram, id2, index) {
+    const from = diagram.lanes.findIndex((lane2) => lane2.id === id2);
+    if (from < 0 || from === index || index < 0 || index >= diagram.lanes.length) return diagram;
+    const lanes = [...diagram.lanes];
+    const [lane] = lanes.splice(from, 1);
+    lanes.splice(index, 0, lane);
+    return applyLanePositions(diagram, lanes);
+  }
+  function resizeLane(diagram, id2, width) {
+    const lane = diagram.lanes.find((item) => item.id === id2);
+    if (!lane || !Number.isFinite(width)) return diagram;
+    const min = diagram.nodes.filter((node) => node.laneId === id2).reduce((right, node) => Math.max(right, node.x + node.width - lane.x), Math.min(110, lane.width));
+    const size = clamp(width, min, Math.max(lane.width, 2e5));
+    if (size === lane.width) return diagram;
+    return applyLanePositions(diagram, diagram.lanes.map((item) => item.id === id2 ? { ...item, width: size } : item));
+  }
+  function resizeHeight(diagram, height) {
+    if (!Number.isFinite(height)) return diagram;
+    const lane = diagram.lanes[0];
+    const min = diagram.nodes.reduce((bottom, node) => Math.max(bottom, node.y + node.height - lane.y), LANE_HEADER + 36);
+    const size = clamp(height, min, Math.max(lane.height, 2e5));
+    return size === lane.height ? diagram : edited(diagram, stretchLanes(diagram, size));
+  }
+  function setLabel(diagram, selection, value) {
+    const key = { lane: "lanes", node: "nodes", edge: "edges" }[selection.kind];
+    if (!key) return diagram;
+    const item = diagram[key].find(({ id: id2 }) => selection.id === id2);
+    if (!item || (item.label ?? "") === value) return diagram;
+    return edited(diagram, { [key]: diagram[key].map((item2) => item2.id === selection.id ? { ...item2, label: value } : item2) });
+  }
+  function editRoute(diagram, id2, transform) {
+    const edge = diagram.edges.find((item) => item.id === id2);
+    if (!edge) return diagram;
+    const route = transform(edge.route);
+    if (route === edge.route) return diagram;
+    return edited(diagram, { edges: diagram.edges.map((item) => item.id === id2 ? { ...item, route } : item) });
+  }
+  function addWaypoint(diagram, id2, index, point) {
+    return editRoute(diagram, id2, (route) => {
+      let segment = index;
+      if (segment === void 0) {
+        segment = 0;
+        let best = -1;
+        for (let i = 0; i < route.length - 1; i++) {
+          const length = distance(route[i], route[i + 1]);
+          if (length > best) {
+            best = length;
+            segment = i;
+          }
+        }
+      }
+      const a = route[segment];
+      const b = route[segment + 1];
+      if (!a || !b) return route;
+      const waypoint = point ?? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      return [...route.slice(0, segment + 1), waypoint, ...route.slice(segment + 1)];
+    });
+  }
+  function removeWaypoint(diagram, id2, index) {
+    return editRoute(diagram, id2, (route) => index > 0 && index < route.length - 1 ? route.filter((_, i) => i !== index) : route);
+  }
+  function moveWaypoint(diagram, id2, index, point) {
+    return editRoute(diagram, id2, (route) => index > 0 && index < route.length - 1 && !samePoint(route[index], point) ? route.map((value, i) => i === index ? point : value) : route);
+  }
+  function moveSegment(diagram, id2, index, dx, dy) {
+    if (!dx && !dy) return diagram;
+    return editRoute(diagram, id2, (route) => {
+      const a = route[index];
+      const b = route[index + 1];
+      if (!a || !b) return route;
+      return [
+        ...route.slice(0, index || 1),
+        { x: a.x + dx, y: a.y + dy },
+        { x: b.x + dx, y: b.y + dy },
+        ...route.slice(Math.min(index + 2, route.length - 1))
+      ];
+    });
+  }
+
+  // src/icons.js
+  var paths = {
+    "file-plus": "M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7m-8 3v5m-2.5-2.5h5",
+    folder: "M3 18V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z",
+    layers: "m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5",
+    upload: "M12 15V3m-4 4 4-4 4 4M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5",
+    download: "M12 3v12m-4-4 4 4 4-4M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5",
+    save: "M4 4h13l3 3v13H4zM8 4v6h8V4m-8 16v-6h8v6",
+    node: "M3 5h18v14H3zM12 9v6m-3-3h6",
+    edge: "M5 19h4v-6h6V6h4m-3-3 3 3-3 3",
+    trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5",
+    undo: "m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 5 5v3",
+    redo: "m16 5 5 5-5 5m5-5H10a5 5 0 0 0-5 5v3",
+    arrange: "M3 3h7v5H3zm11 13h7v5h-7zM6.5 8v10.5H14m2-15.5v7m-3-3h6",
+    lane: "M3 5h18v14H3zm6 0v14m6-10v6m-3-3h6",
+    minus: "M5 12h14",
+    plus: "M5 12h14m-7-7v14",
+    fit: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+    chart: "M4 20h16M7 16v-4m5 4V8m5 8V4",
+    sliders: "M4 7h5m5 0h6M4 17h10m5 0h1M9 4v6m10 4v6",
+    close: "m6 6 12 12M18 6 6 18",
+    cursor: "m5 3 14 10-7 1-3 6z"
+  };
+  function addIcons(root) {
+    for (const element of root.querySelectorAll("[data-icon]")) {
+      const name = element.dataset.icon;
+      if (!paths[name]) continue;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("d", paths[name]);
+      svg.append(path);
+      element.prepend(svg);
+    }
+  }
+
+  // src/layers.js
+  function connectedComponents(diagram) {
+    const neighbors = new Map(diagram.nodes.map(({ id: id2 }) => [id2, []]));
+    for (const edge of diagram.edges) {
+      neighbors.get(edge.source).push(edge.target);
+      neighbors.get(edge.target).push(edge.source);
+    }
+    const components = /* @__PURE__ */ new Map();
+    for (const { id: id2 } of diagram.nodes) {
+      if (components.has(id2)) continue;
+      const queue = [id2];
+      const component = components.size;
+      components.set(id2, component);
+      for (const current2 of queue) {
+        for (const neighbor of neighbors.get(current2)) {
+          if (components.has(neighbor)) continue;
+          components.set(neighbor, component);
+          queue.push(neighbor);
+        }
+      }
+    }
+    return components;
+  }
+  function entryFeedback(diagram) {
+    const outgoing = new Map(diagram.nodes.map(({ id: id2 }) => [id2, []]));
+    const targets = /* @__PURE__ */ new Set();
+    for (const { source, target: target2 } of diagram.edges) {
+      if (source === target2) continue;
+      outgoing.get(source).push(target2);
+      targets.add(target2);
+    }
+    const distance2 = /* @__PURE__ */ new Map();
+    const entries = diagram.nodes.filter(({ id: id2 }) => !targets.has(id2)).map(({ id: id2 }) => id2);
+    spread(entries);
+    for (const { id: id2 } of diagram.nodes) {
+      if (!distance2.has(id2)) spread([id2]);
+    }
+    function spread(queue) {
+      for (const id2 of queue) distance2.set(id2, 0);
+      for (const id2 of queue) {
+        for (const next of outgoing.get(id2)) {
+          if (distance2.has(next)) continue;
+          distance2.set(next, distance2.get(id2) + 1);
+          queue.push(next);
+        }
+      }
+    }
+    const advance = (edge) => distance2.get(edge.target) - distance2.get(edge.source);
+    const ordered = [...diagram.edges].sort((a, b) => advance(b) - advance(a));
+    const kept = new Map(diagram.nodes.map(({ id: id2 }) => [id2, []]));
+    const feedback = /* @__PURE__ */ new Set();
+    for (const { id: id2, source, target: target2 } of ordered) {
+      if (reaches(target2, source)) feedback.add(id2);
+      else kept.get(source).push(target2);
+    }
+    return feedback;
+    function reaches(start, end) {
+      const visited = /* @__PURE__ */ new Set([start]);
+      for (const current2 of visited) {
+        if (current2 === end) return true;
+        for (const next of kept.get(current2)) visited.add(next);
+      }
+      return false;
+    }
+  }
+  function layerGraph(diagram, excluded = []) {
+    const outgoing = new Map(diagram.nodes.map(({ id: id2 }) => [id2, []]));
+    const incoming = new Map(diagram.nodes.map(({ id: id2 }) => [id2, 0]));
+    for (const edge of diagram.edges) {
+      outgoing.get(edge.source).push(edge);
+      if (edge.target !== edge.source) incoming.set(edge.target, incoming.get(edge.target) + 1);
+    }
+    const starts = [...diagram.nodes].sort((a, b) => Number(incoming.get(a.id) > 0) - Number(incoming.get(b.id) > 0));
+    const active = /* @__PURE__ */ new Set();
+    const visited = /* @__PURE__ */ new Set();
+    const feedback = new Set(excluded);
+    const order = [];
+    for (const { id: id2 } of starts) {
+      if (visited.has(id2)) continue;
+      visited.add(id2);
+      active.add(id2);
+      const stack = [{ id: id2, cursor: 0 }];
+      while (stack.length) {
+        const frame = stack.at(-1);
+        const edge = outgoing.get(frame.id)[frame.cursor++];
+        if (!edge) {
+          active.delete(frame.id);
+          order.push(stack.pop().id);
+        } else if (feedback.has(edge.id)) {
+          continue;
+        } else if (active.has(edge.target)) {
+          feedback.add(edge.id);
+        } else if (!visited.has(edge.target)) {
+          active.add(edge.target);
+          visited.add(edge.target);
+          stack.push({ id: edge.target, cursor: 0 });
+        }
+      }
+    }
+    const ranks = new Map(diagram.nodes.map(({ id: id2 }) => [id2, 0]));
+    for (const id2 of order.reverse()) {
+      for (const edge of outgoing.get(id2)) {
+        if (feedback.has(edge.id)) continue;
+        ranks.set(edge.target, Math.max(ranks.get(edge.target), ranks.get(id2) + 1));
+      }
+    }
+    const components = connectedComponents(diagram);
+    const sizes = /* @__PURE__ */ new Map();
+    for (const [id2, rank] of ranks) {
+      const component = components.get(id2);
+      sizes.set(component, Math.max(sizes.get(component) ?? 0, rank + 1));
+    }
+    let height = 0;
+    const offsets = /* @__PURE__ */ new Map();
+    for (const [component, size] of sizes) {
+      offsets.set(component, height);
+      height += size + 1;
+    }
+    const rows = Array.from({ length: Math.max(0, height - 1) }, () => []);
+    const vertices = /* @__PURE__ */ new Map();
+    for (const node of diagram.nodes) {
+      const rank = ranks.get(node.id) + offsets.get(components.get(node.id));
+      const vertex = { node, rank, laneId: node.laneId, links: [] };
+      vertices.set(node.id, vertex);
+      rows[rank].push(vertex);
+    }
+    const links = [];
+    for (const edge of diagram.edges) {
+      if (feedback.has(edge.id)) continue;
+      let previous = vertices.get(edge.source);
+      const target2 = vertices.get(edge.target);
+      const span = target2.rank - previous.rank;
+      for (let step = 1; step < span; step++) {
+        const ghost = { rank: previous.rank + 1, laneId: step * 2 < span ? vertices.get(edge.source).laneId : target2.laneId, links: [] };
+        rows[ghost.rank].push(ghost);
+        link(previous, ghost);
+        previous = ghost;
+      }
+      link(previous, target2);
+    }
+    function link(a, b) {
+      a.links.push(b);
+      b.links.push(a);
+      links.push([a, b]);
+    }
+    return { rows, feedback, links };
+  }
+  function rowPositions(rows, laneIndex) {
+    const positions = /* @__PURE__ */ new Map();
+    for (const row of rows) {
+      const totals = /* @__PURE__ */ new Map();
+      const seen = /* @__PURE__ */ new Map();
+      for (const vertex of row) totals.set(vertex.laneId, (totals.get(vertex.laneId) ?? 0) + 1);
+      for (const vertex of row) {
+        const count = (seen.get(vertex.laneId) ?? 0) + 1;
+        seen.set(vertex.laneId, count);
+        positions.set(vertex, laneIndex.get(vertex.laneId) + count / (totals.get(vertex.laneId) + 1));
+      }
+    }
+    return positions;
+  }
+  function orderingCost(rows, laneIndex, links) {
+    const positions = rowPositions(rows, laneIndex);
+    const boundaries = /* @__PURE__ */ new Map();
+    for (const [a, b] of links) {
+      if (!boundaries.has(a.rank)) boundaries.set(a.rank, []);
+      boundaries.get(a.rank).push([positions.get(a), positions.get(b)]);
+    }
+    let cost = 0;
+    for (const boundary of boundaries.values()) {
+      for (let i = 0; i < boundary.length; i++) {
+        const [a, b] = boundary[i];
+        cost += Math.abs(a - b);
+        for (let j = 0; j < i; j++) {
+          const [c, d] = boundary[j];
+          if ((a - c) * (b - d) < 0) cost += 8;
+        }
+      }
+    }
+    return cost;
+  }
+  function orderRows(layered, lanes) {
+    const laneIndex = new Map(lanes.map((lane, index) => [lane.id, index]));
+    const rows = layered.rows.map((row) => [...row]);
+    let best = rows.map((row) => [...row]);
+    let cost = orderingCost(rows, laneIndex, layered.links);
+    for (let pass = 0; pass < 8; pass++) {
+      const direction = pass % 2 === 0 ? 1 : -1;
+      const positions = rowPositions(rows, laneIndex);
+      for (let cursor = 0; cursor < rows.length; cursor++) {
+        const index = direction === 1 ? cursor : rows.length - 1 - cursor;
+        const row = rows[index];
+        const weights = new Map(row.map((vertex) => {
+          const adjacent = vertex.links.filter((neighbor) => neighbor.rank === index - direction);
+          const score = adjacent.length ? adjacent.reduce((sum, neighbor) => sum + positions.get(neighbor), 0) / adjacent.length : positions.get(vertex);
+          return [vertex, score];
+        }));
+        row.sort((a, b) => laneIndex.get(a.laneId) - laneIndex.get(b.laneId) || weights.get(a) - weights.get(b));
+        for (const [vertex, x] of rowPositions([row], laneIndex)) positions.set(vertex, x);
+      }
+      const candidate = orderingCost(rows, laneIndex, layered.links);
+      if (candidate < cost) {
+        best = rows.map((row) => [...row]);
+        cost = candidate;
+      }
+    }
+    return { rows: best, cost };
+  }
+  function laneOrders(diagram) {
+    const lanes = diagram.lanes;
+    if (lanes.length <= 1) return [lanes];
+    const laneOf = new Map(diagram.nodes.map((node) => [node.id, node.laneId]));
+    const weights = new Map(lanes.map((lane) => [lane.id, /* @__PURE__ */ new Map()]));
+    for (const edge of diagram.edges) {
+      const a = laneOf.get(edge.source);
+      const b = laneOf.get(edge.target);
+      if (a === b) continue;
+      for (const [left, right] of [[a, b], [b, a]]) {
+        const weightsFromLeft = weights.get(left);
+        weightsFromLeft.set(right, (weightsFromLeft.get(right) ?? 0) + 1);
+      }
+    }
+    if ([...weights.values()].every((neighbors) => !neighbors.size)) return [lanes];
+    const span = (order) => {
+      const index = new Map(order.map((lane, i) => [lane.id, i]));
+      return order.reduce((total, lane, i) => total + [...weights.get(lane.id)].reduce(
+        (sum, [id2, count]) => sum + count * Math.abs(i - index.get(id2)),
+        0
+      ), 0) / 2;
+    };
+    const candidates = /* @__PURE__ */ new Map();
+    const add = (order) => candidates.set(JSON.stringify(order.map((lane) => lane.id)), order);
+    if (lanes.length <= 5) {
+      let permute = function(prefix, remaining) {
+        if (!remaining.length) add(prefix);
+        for (const lane of remaining) permute([...prefix, lane], remaining.filter((other) => other !== lane));
+      };
+      permute([], lanes);
+    } else {
+      for (const seed of [lanes, [...lanes].reverse(), [...lanes].sort((a, b) => weights.get(b.id).size - weights.get(a.id).size)]) {
+        let best = seed;
+        for (let pass = 0; pass < 6; pass++) {
+          let next = best;
+          let bestSpan = span(best);
+          for (let i = 0; i < best.length; i++) {
+            for (let j = i + 1; j < best.length; j++) {
+              const trial = [...best];
+              [trial[i], trial[j]] = [trial[j], trial[i]];
+              const cost = span(trial);
+              if (cost < bestSpan) {
+                bestSpan = cost;
+                next = trial;
+              }
+            }
+          }
+          if (next === best) break;
+          best = next;
+        }
+        add(best);
+      }
+    }
+    const sorted = [...candidates.values()].sort((a, b) => span(a) - span(b));
+    return [lanes, ...sorted.filter((order) => order.some((lane, index) => lane !== lanes[index])).slice(0, 7)];
+  }
+
+  // src/routing.js
+  function ports(diagram, byId) {
+    const result = new Map(diagram.edges.map(({ id: id2 }) => [id2, {}]));
+    const groups = /* @__PURE__ */ new Map();
+    for (const edge of diagram.edges) {
+      for (const [role, opposite] of [["source", "target"], ["target", "source"]]) {
+        const key = JSON.stringify([edge[role], role]);
+        if (!groups.has(key)) groups.set(key, { node: byId.get(edge[role]), role, entries: [] });
+        groups.get(key).entries.push({ edge, peer: center(byId.get(edge[opposite])) });
+      }
+    }
+    for (const { node, role, entries } of groups.values()) {
+      entries.sort((a, b) => a.peer.x - b.peer.x || a.peer.y - b.peer.y);
+      entries.forEach(({ edge }, index) => {
+        const offset = (index + 1) / (entries.length + 1) - 0.5;
+        result.get(edge.id)[role] = {
+          x: node.x + node.width * (0.5 + offset * 0.72),
+          y: role === "source" ? node.y + node.height : node.y
+        };
+      });
+    }
+    return result;
+  }
+  function naiveRoutes(diagram, feedback) {
+    const byId = new Map(diagram.nodes.map((node) => [node.id, node]));
+    return diagram.edges.map((edge, index) => {
+      const source = byId.get(edge.source);
+      const target2 = byId.get(edge.target);
+      const start = { x: center(source).x, y: source.y + source.height };
+      const end = { x: center(target2).x, y: target2.y };
+      if (feedback.has(edge.id)) {
+        const x = Math.min(source.x, target2.x) - 16;
+        return compactRoute([
+          start,
+          { x: start.x, y: start.y + 14 },
+          { x, y: start.y + 14 },
+          { x, y: end.y - 14 },
+          { x: end.x, y: end.y - 14 },
+          end
+        ]);
+      }
+      const y = (start.y + end.y) / 2 + (index % 7 - 3) * 3;
+      return compactRoute([start, { x: start.x, y }, { x: end.x, y }, end]);
+    });
+  }
+  function compare(a, b) {
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return a[i] - b[i];
+    }
+    return 0;
+  }
+  function clearCost(route, nodes) {
+    const lines = segments(route);
+    let blocked = 0;
+    for (const node of nodes) {
+      if (lines.some(([a, b]) => Math.max(a.x, b.x) > node.x && Math.min(a.x, b.x) < node.x + node.width && Math.max(a.y, b.y) > node.y && Math.min(a.y, b.y) < node.y + node.height && segmentHitsBox(a, b, node))) blocked++;
+    }
+    return blocked;
+  }
+  function candidateRoutes(diagram, start, end, sourceRow, targetRow, backward) {
+    const reach = (point, x, y) => [point, { x: point.x, y }, { x, y }];
+    const routes = [];
+    const add = (points) => routes.push(compactRoute(points));
+    if (!backward) {
+      const low = sourceRow.bottom + 10;
+      const high = targetRow.top - 10;
+      for (const fraction of [0.5, 0.28, 0.72, 0, 1]) {
+        const y = low + (high - low) * fraction;
+        add([start, { x: start.x, y }, { x: end.x, y }, end]);
+      }
+    }
+    const firstLane = diagram.lanes[0];
+    const lastLane = diagram.lanes.at(-1);
+    const left = firstLane.x;
+    const right = lastLane.x + lastLane.width;
+    const channels = [left - 16, right + 16, left - 30, right + 30];
+    for (const lane of diagram.lanes) {
+      channels.push(lane.x + 9, lane.x + lane.width - 9);
+    }
+    if (!backward) {
+      channels.push(start.x, end.x, (start.x + end.x) / 2);
+      for (const node of diagram.nodes) {
+        if (node.y > end.y || node.y + node.height < start.y) continue;
+        channels.push(node.x - 9, node.x + node.width + 9);
+      }
+    }
+    const towardMiddle = (x) => Math.abs(start.x - x) + Math.abs(end.x - x);
+    const sorted = [...new Set(channels)].sort((a, b) => towardMiddle(a) - towardMiddle(b));
+    const tracks = [.../* @__PURE__ */ new Set([...channels.slice(0, 4), ...sorted.slice(0, 20)])];
+    for (const x of tracks) {
+      for (const [down, up] of [[17, 17], [30, 30], [10, 25]]) {
+        add([...reach(start, x, sourceRow.bottom + down), ...reach(end, x, targetRow.top - up).reverse()]);
+      }
+    }
+    return routes;
+  }
+  function smartRoutes(diagram, ranks, rowBounds, feedback) {
+    const byId = new Map(diagram.nodes.map((node) => [node.id, node]));
+    const anchors = ports(diagram, byId);
+    const candidates = diagram.edges.map((edge) => {
+      const { source, target: target2 } = anchors.get(edge.id);
+      const backward = feedback.has(edge.id);
+      const routes = candidateRoutes(
+        diagram,
+        source,
+        target2,
+        rowBounds.get(ranks.get(edge.source)),
+        rowBounds.get(ranks.get(edge.target)),
+        backward
+      );
+      const unique = /* @__PURE__ */ new Map();
+      for (const route of routes) {
+        const key = JSON.stringify(route);
+        if (unique.has(key)) continue;
+        const track = route[2]?.x;
+        const lastLane = diagram.lanes.at(-1);
+        const outside = track < diagram.lanes[0].x || track > lastLane.x + lastLane.width;
+        const aesthetic = routeLength(route) + (route.length - 2) * 14 + (backward && !outside ? 90 : 0);
+        unique.set(key, { route, profile: orthogonalProfile(route), blocked: clearCost(route, diagram.nodes), aesthetic });
+      }
+      const sorted = [...unique.values()].sort((a, b) => a.blocked - b.blocked || a.aesthetic - b.aesthetic);
+      return sorted.filter((candidate) => candidate.blocked === sorted[0].blocked);
+    });
+    const chosen = candidates.map(() => null);
+    const indices = diagram.edges.map((_, index) => index).sort((a, b) => Number(feedback.has(diagram.edges[a].id)) - Number(feedback.has(diagram.edges[b].id)) || candidates[a].length - candidates[b].length);
+    const passes = diagram.edges.length > 100 ? 1 : 3;
+    for (let pass = 0; pass < passes; pass++) {
+      for (const index of pass % 2 ? [...indices].reverse() : indices) {
+        let score = function(candidate) {
+          let crossings = 0;
+          let shared = 0;
+          for (let i = 0; i < chosen.length; i++) {
+            if (i === index || !chosen[i]) continue;
+            const interaction = orthogonalInteractions(candidate.profile, chosen[i].profile);
+            crossings += interaction.crossings;
+            shared += interaction.shared;
+          }
+          return [crossings, candidate.aesthetic + shared * 2];
+        };
+        let best = chosen[index];
+        let bestScore = best ? score(best) : [Infinity];
+        for (const candidate of candidates[index]) {
+          const value = score(candidate);
+          if (compare(value, bestScore) < 0) {
+            bestScore = value;
+            best = candidate;
+          }
+        }
+        chosen[index] = best;
+      }
+    }
+    return chosen.map(({ route }) => route);
+  }
+
+  // src/metrics.js
+  var METRICS = [
+    ["crossings", "Edge crossings"],
+    ["overlaps", "Overlapping nodes"],
+    ["obstructions", "Edges through nodes"],
+    ["length", "Total edge length"],
+    ["bends", "Edge bends"]
+  ];
+  function measure(diagram, { countIntersections = false } = {}) {
+    const result = { crossings: 0, overlaps: 0, obstructions: 0, length: 0, bends: 0 };
+    if (countIntersections) result.intersections = 0;
+    for (let i = 0; i < diagram.nodes.length; i++) {
+      for (let j = 0; j < i; j++) {
+        if (overlaps(diagram.nodes[i], diagram.nodes[j])) result.overlaps++;
+      }
+    }
+    const routes = diagram.edges.map((edge) => compactRoute(edge.route));
+    for (let i = 0; i < diagram.edges.length; i++) {
+      const edge = diagram.edges[i];
+      const route = routes[i];
+      const lines = segments(route);
+      result.length += routeLength(route);
+      result.bends += Math.max(0, route.length - 2);
+      let obstructed = false;
+      for (const node of diagram.nodes) {
+        if (node.id === edge.source || node.id === edge.target || !lines.some(([a, b]) => segmentHitsBox(a, b, node))) continue;
+        obstructed = true;
+        if (!countIntersections) break;
+        result.intersections++;
+      }
+      if (obstructed) result.obstructions++;
+      for (let j = 0; j < i; j++) result.crossings += crossingCount(route, routes[j]);
+    }
+    return result;
+  }
+
+  // src/layout.js
+  var OUTER_X = 42;
+  var OUTER_Y = 24;
+  var FIRST_ROW_GAP = 35;
+  var ROW_GAP = 60;
+  var COLUMN_GAP = 32;
+  var MIN_LANE_WIDTH = 214;
+  var MIN_LANE_HEIGHT = 280;
+  function place(graph, lanes, rows, naive, feedback) {
+    const widths = new Map(lanes.map((lane) => [lane.id, Math.max(MIN_LANE_WIDTH, lane.width ?? 0)]));
+    const nodeById = /* @__PURE__ */ new Map();
+    const ranks = /* @__PURE__ */ new Map();
+    const rowBounds = /* @__PURE__ */ new Map();
+    const cells = rows.map((row) => {
+      const groups = /* @__PURE__ */ new Map();
+      for (const vertex of row) {
+        if (!vertex.node) continue;
+        const node = { ...vertex.node, width: vertex.node.width ?? NODE_WIDTH, height: vertex.node.height ?? NODE_HEIGHT };
+        if (!groups.has(node.laneId)) groups.set(node.laneId, []);
+        groups.get(node.laneId).push(node);
+      }
+      for (const [laneId, nodes] of groups) {
+        widths.set(laneId, Math.max(widths.get(laneId), groupWidth(nodes) + LANE_PADDING * 2));
+      }
+      return groups;
+    });
+    let x = OUTER_X;
+    const placedLanes = lanes.map((lane) => {
+      const width = widths.get(lane.id);
+      const placed = { ...lane, x, y: OUTER_Y, width };
+      x += width;
+      return placed;
+    });
+    const laneById = new Map(placedLanes.map((lane) => [lane.id, lane]));
+    let y = OUTER_Y + LANE_HEADER + FIRST_ROW_GAP;
+    cells.forEach((groups, rank) => {
+      let height = 0;
+      for (const nodes of groups.values()) {
+        for (const node of nodes) height = Math.max(height, node.height);
+      }
+      if (!height) {
+        y += 22;
+        return;
+      }
+      rowBounds.set(rank, { top: y, bottom: y + height });
+      for (const [laneId, nodes] of groups) {
+        const lane = laneById.get(laneId);
+        let left = lane.x + (lane.width - groupWidth(nodes)) / 2;
+        for (const node of nodes) {
+          node.x = left;
+          node.y = y + (height - node.height) / 2;
+          left += node.width + COLUMN_GAP;
+          nodeById.set(node.id, node);
+          ranks.set(node.id, rank);
+        }
+      }
+      y += height + ROW_GAP;
+    });
+    const laneHeight = placedLanes.reduce(
+      (height, lane) => Math.max(height, lane.height ?? 0),
+      Math.max(MIN_LANE_HEIGHT, y - OUTER_Y - ROW_GAP + 46)
+    );
+    for (const lane of placedLanes) lane.height = laneHeight;
+    const diagram = {
+      ...graph,
+      lanes: placedLanes,
+      nodes: graph.nodes.map(({ id: id2 }) => nodeById.get(id2)),
+      edges: graph.edges.map((edge) => ({ ...edge })),
+      layout: { ...graph.layout, width: x + OUTER_X, height: OUTER_Y * 2 + laneHeight, manual: false }
+    };
+    const routes = naive ? naiveRoutes(diagram, feedback) : smartRoutes(diagram, ranks, rowBounds, feedback);
+    diagram.edges.forEach((edge, index) => {
+      edge.route = routes[index];
+    });
+    return diagram;
+  }
+  function groupWidth(nodes) {
+    return nodes.reduce((sum, node) => sum + node.width, COLUMN_GAP * (nodes.length - 1));
+  }
+  function graphForLayout(input) {
+    const graph = validateDiagram(input);
+    if (!graph.layout) return graph;
+    graph.lanes = graph.lanes.map(({ x, y, width, height, ...lane }) => lane);
+    return graph;
+  }
+  function qualityScore(metrics) {
+    return [metrics.overlaps, metrics.obstructions, metrics.crossings, metrics.length + 14 * metrics.bends];
+  }
+  function isBetter(a, b) {
+    return a.some((value, index) => value < b[index] && a.slice(0, index).every((entry, i) => entry === b[i]));
+  }
+  function optimizeLayout(input) {
+    const graph = graphForLayout(input);
+    const layered = layerGraph(graph);
+    const baseline = place(graph, graph.lanes, layered.rows, true, layered.feedback);
+    const naive = measure(baseline);
+    let diagram = place(graph, graph.lanes, layered.rows, false, layered.feedback);
+    let smart = measure(diagram);
+    const byId = new Map(graph.lanes.map((lane) => [lane.id, lane]));
+    const evaluated = /* @__PURE__ */ new Set();
+    const laneKey = (lanes) => JSON.stringify(lanes.map(({ id: id2 }) => id2));
+    const winningOrder = () => diagram.lanes.map(({ id: id2 }) => byId.get(id2));
+    const orders = laneOrders(graph);
+    const configurations = orders.map((lanes) => ({ lanes, ...orderRows(layered, lanes) }));
+    const original = configurations[0];
+    const alternatives = configurations.slice(1).sort((a, b) => a.cost - b.cost);
+    for (const config of [original, ...alternatives.slice(0, graph.edges.length > 100 ? 1 : 4)]) consider(config);
+    if (smart.crossings && graph.lanes.length >= 3 && graph.edges.length <= 100) {
+      const order = winningOrder();
+      const neighbors = [];
+      for (let i = 0; i < order.length - 1; i++) {
+        const lanes = [...order];
+        [lanes[i], lanes[i + 1]] = [lanes[i + 1], lanes[i]];
+        if (!evaluated.has(laneKey(lanes))) neighbors.push({ lanes, ...orderRows(layered, lanes) });
+      }
+      neighbors.sort((a, b) => a.cost - b.cost);
+      for (const config of neighbors.slice(0, 3)) consider(config);
+    }
+    if (layered.feedback.size && graph.edges.length <= 100) {
+      const feedback = entryFeedback(graph);
+      if (feedback.size !== layered.feedback.size || [...feedback].some((id2) => !layered.feedback.has(id2))) {
+        const alternative = layerGraph(graph, feedback);
+        const winner = winningOrder();
+        const trial = orders.filter((lanes) => laneKey(lanes) !== laneKey(winner)).map((lanes) => ({ lanes, ...orderRows(alternative, lanes) })).sort((a, b) => a.cost - b.cost);
+        for (const config of [{ lanes: winner, ...orderRows(alternative, winner) }, ...trial.slice(0, 2)]) {
+          consider(config, alternative.feedback);
+        }
+      }
+    }
+    function consider({ lanes, rows }, feedback = layered.feedback) {
+      evaluated.add(laneKey(lanes));
+      const candidate = place(graph, lanes, rows, false, feedback);
+      const measured = measure(candidate);
+      if (isBetter(qualityScore(measured), qualityScore(smart))) {
+        diagram = candidate;
+        smart = measured;
+      }
+    }
+    const layout = { ...diagram.layout, baseline: naive };
+    return { diagram: { ...diagram, layout }, naive, smart };
+  }
+
+  // src/persistence.js
+  var STORAGE_KEY = "activity-diagram-layout:v1";
+  function importDiagram(text, layoutGraph) {
+    const diagram = parseDiagram(text);
+    return diagram.layout ? diagram : layoutGraph(diagram).diagram;
+  }
+  function exportDiagram(diagram) {
+    return JSON.stringify(validateDiagram(diagram), null, 2) + "\n";
+  }
+  var DiagramStorage = class {
+    constructor(storage2) {
+      this.storage = storage2;
+    }
+    read() {
+      const text = this.storage.getItem(STORAGE_KEY);
+      if (!text) return { last: null, entries: [] };
+      const data = JSON.parse(text);
+      if (!Array.isArray(data?.entries)) throw new Error("Saved diagram index is invalid.");
+      return data;
+    }
+    list() {
+      return this.read().entries.map(({ id: id2, title, savedAt }) => ({ id: id2, title, savedAt }));
+    }
+    open(id2) {
+      const entry = this.read().entries.find((item) => item.id === id2);
+      if (!entry) throw new Error("This saved diagram could not be found.");
+      return validateDiagram(entry.diagram);
+    }
+    last() {
+      const data = this.read();
+      if (!data.last) return null;
+      return { id: data.last, diagram: this.open(data.last) };
+    }
+    save(id2, diagram) {
+      const validated = validateDiagram(diagram);
+      if (!validated.layout) throw new Error("A saved diagram must have a complete layout.");
+      const data = this.read();
+      let key = id2 ?? globalThis.crypto?.randomUUID?.();
+      if (key == null) {
+        let index = data.entries.length + 1;
+        const usedIds = new Set(data.entries.map((entry2) => entry2.id));
+        while (usedIds.has("diagram-" + index)) index++;
+        key = "diagram-" + index;
+      }
+      const entry = { id: key, title: validated.title, savedAt: (/* @__PURE__ */ new Date()).toISOString(), diagram: validated };
+      data.entries = [entry, ...data.entries.filter((item) => item.id !== key)];
+      data.last = key;
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return key;
+    }
+  };
+
+  // src/render.js
+  var NS = "http://www.w3.org/2000/svg";
+  function shape(tag, attributes, text) {
+    const el = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    if (text !== void 0) el.textContent = text;
+    return el;
+  }
+  function withTitle(el, label) {
+    el.append(shape("title", {}, label));
+    return el;
+  }
+  function target(kind, id2, label) {
+    return { "data-kind": kind, "data-id": id2, "aria-label": label };
+  }
+  function truncate(text, width, letterWidth) {
+    const letters = Array.from(text);
+    const max = Math.max(0, Math.floor(width / letterWidth));
+    return letters.length > max ? max > 0 ? letters.slice(0, max - 1).join("") + "…" : "" : text;
+  }
+  var labelOf = (item) => item.label || item.id;
+  function draw(drawing2, diagram, selected2, connector) {
+    const isSelected = (kind, id2) => selected2?.kind === kind && selected2.id === id2;
+    const lanes = document.createDocumentFragment();
+    const edges = document.createDocumentFragment();
+    const nodes = document.createDocumentFragment();
+    const handles = document.createDocumentFragment();
+    for (const lane of diagram.lanes) {
+      const label = labelOf(lane);
+      const group = shape("g", { class: isSelected("lane", lane.id) ? "lane selected" : "lane" });
+      group.append(shape("rect", {
+        class: "lane-body",
+        x: lane.x,
+        y: lane.y + LANE_HEADER,
+        width: lane.width,
+        height: lane.height - LANE_HEADER
+      }));
+      const header = shape("rect", {
+        class: "lane-header",
+        x: lane.x,
+        y: lane.y,
+        width: lane.width,
+        height: LANE_HEADER,
+        ...target("lane", lane.id, `Swimlane ${label}`)
+      });
+      group.append(withTitle(header, label));
+      if (lane.width > 48) {
+        group.append(shape("circle", { class: "lane-dot", cx: lane.x + 17, cy: lane.y + 22, r: 3.2 }));
+        group.append(shape("text", {
+          class: "lane-label",
+          x: lane.x + 28,
+          y: lane.y + 22,
+          "dominant-baseline": "middle"
+        }, truncate(label, lane.width - 40, 7.5)));
+      }
+      lanes.append(group);
+      const right = lane.x + lane.width;
+      handles.append(withTitle(shape("line", {
+        class: "resize-handle",
+        x1: right,
+        x2: right,
+        y1: lane.y,
+        y2: lane.y + LANE_HEADER,
+        ...target("resize", lane.id, `Resize ${label}`)
+      }), `Drag to resize ${label}`));
+    }
+    const byId = new Map(diagram.nodes.map((node) => [node.id, node]));
+    for (const edge of diagram.edges) {
+      const selectedEdge = isSelected("edge", edge.id);
+      const label = edge.label || `${labelOf(byId.get(edge.source))} → ${labelOf(byId.get(edge.target))}`;
+      const points = edge.route.map(({ x, y }) => `${x},${y}`).join(" ");
+      const group = shape("g", { class: selectedEdge ? "edge selected" : "edge", ...target("edge", edge.id, label) });
+      group.append(shape("polyline", { class: "edge-line", points, "marker-end": selectedEdge ? "url(#arrow-selected)" : "url(#arrow)" }));
+      group.append(withTitle(shape("polyline", { class: "edge-hit", points }), label));
+      edges.append(group);
+      if (!selectedEdge) continue;
+      for (let index = 0; index < edge.route.length - 1; index++) {
+        const a = edge.route[index];
+        const b = edge.route[index + 1];
+        if (distance(a, b) < 18) continue;
+        handles.append(withTitle(shape("rect", {
+          class: "segment-handle",
+          x: (a.x + b.x) / 2 - 4,
+          y: (a.y + b.y) / 2 - 4,
+          width: 8,
+          height: 8,
+          rx: 1,
+          ...target("segment", edge.id, `Route segment ${index + 1}`),
+          "data-index": index
+        }), "Drag route segment"));
+      }
+      for (let index = 1; index < edge.route.length - 1; index++) {
+        const point = edge.route[index];
+        handles.append(withTitle(shape("circle", {
+          class: selected2.waypoint === index ? "route-handle active" : "route-handle",
+          cx: point.x,
+          cy: point.y,
+          r: 5.5,
+          ...target("waypoint", edge.id, `Waypoint ${index}`),
+          "data-index": index
+        }), "Drag waypoint. Select it to remove it."));
+      }
+    }
+    for (const node of diagram.nodes) {
+      const label = labelOf(node);
+      const classes = ["node"];
+      if (isSelected("node", node.id)) classes.push("selected");
+      if (connector?.source === node.id) classes.push("source");
+      const group = shape("g", { class: classes.join(" "), ...target("node", node.id, label) });
+      group.append(withTitle(shape("rect", { x: node.x, y: node.y, width: node.width, height: node.height, rx: Math.min(6, node.height / 5) }), label));
+      if (node.height >= 14) group.append(shape("text", {
+        x: node.x + node.width / 2,
+        y: node.y + node.height / 2,
+        "text-anchor": "middle",
+        "dominant-baseline": "middle"
+      }, truncate(label, node.width - 14, 7.1)));
+      nodes.append(group);
+    }
+    if (!diagram.nodes.length) {
+      const lane = diagram.lanes[0];
+      nodes.append(shape("text", {
+        class: "empty-canvas",
+        x: lane.x + lane.width / 2,
+        y: lane.y + LANE_HEADER + 50,
+        "text-anchor": "middle"
+      }, truncate("Add a node to get started", lane.width - 14, 7.1)));
+    }
+    drawing2.replaceChildren(lanes, edges, nodes, handles);
+  }
+
+  // src/app.js
+  var StandaloneStorage = class {
+    #storage = null;
+    #cache = /* @__PURE__ */ new Map();
+    hasSessionSaves = false;
+    constructor(getStorage) {
+      try {
+        this.#storage = getStorage?.() ?? null;
+      } catch {
+      }
+    }
+    get persistent() {
+      return this.#storage !== null;
+    }
+    getItem(key) {
+      if (this.#storage) {
+        try {
+          const value = this.#storage.getItem(key);
+          if (value === null) this.#cache.delete(key);
+          else this.#cache.set(key, value);
+        } catch {
+          this.#storage = null;
+        }
+      }
+      return this.#cache.get(key) ?? null;
+    }
+    setItem(key, value) {
+      if (this.#storage) {
+        try {
+          this.#storage.setItem(key, value);
+        } catch {
+          this.#storage = null;
+        }
+      }
+      this.#cache.set(key, value);
+      if (!this.persistent) this.hasSessionSaves = true;
+    }
+  };
+  var SESSION_STORAGE_NOTICE = "Browser storage is unavailable. Saves last until you close or reload this tab. Use Export JSON to keep a copy.";
+  var embeddedExamples = JSON.parse(document.getElementById("example-data").textContent);
+  var EXAMPLES = [
+    ["sequence", "Travel request", "Sequential activities"],
+    ["branch", "Access decision", "Alternative paths and a merge"],
+    ["parallel", "Content release", "Parallel work, fork and join"],
+    ["loop", "Document review", "Backward edge and self-loop"],
+    ["fulfillment", "Order fulfillment", "Cross-lane connections"],
+    ["incident", "Incident response", "Swimlanes, parallel work and retry"],
+    ["stress/lab-sample", "Laboratory sample triage", "Stress test · 18 nodes, 3 swimlanes"],
+    ["stress/cargo-diversion", "Cargo diversion and clearance", "Stress test · 24 nodes, 4 swimlanes"],
+    ["stress/payment-recovery", "Payment dispute and recovery", "Stress test · 32 nodes, 5 swimlanes"],
+    ["stress/service-provisioning", "Service provisioning and rollback", "Stress test · 40 nodes, 6 swimlanes"],
+    ["stress/emergency-coordination", "Regional emergency coordination", "Stress test · 46 nodes, 8 swimlanes"]
+  ];
+  var $ = (id2) => document.getElementById(id2);
+  var viewport = $("viewport");
+  var drawing = $("drawing");
+  var dialog = $("dialog");
+  var history = new History(blankDiagram());
+  var storage = new StandaloneStorage(() => window.localStorage);
+  var repository = new DiagramStorage(storage);
+  var selected = null;
+  var connecting = null;
+  var gesture = null;
+  var savedId = null;
+  var cleanDiagram = history.current;
+  var exampleActive = false;
+  var view = { x: 0, y: 0, scale: 1 };
+  var viewAdjusted = false;
+  var submitDialog;
+  var operation = 0;
+  function status(message = "", error = false) {
+    $("status").textContent = message;
+    $("status").dataset.error = error;
+  }
+  function isDirty() {
+    return current() !== cleanDiagram;
+  }
+  function setIndicator() {
+    $("save-indicator").dataset.dirty = isDirty();
+    $("save-text").textContent = isDirty() ? "Unsaved changes" : savedId ? storage.persistent ? "Saved locally" : "Saved for this tab" : exampleActive ? "Example diagram" : "Not saved";
+  }
+  function current() {
+    return history.current;
+  }
+  function plural(count, word) {
+    return `${count} ${word}${count === 1 ? "" : "s"}`;
+  }
+  function button(label, action, disabled = false) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.textContent = label;
+    element.disabled = disabled;
+    element.addEventListener("click", action);
+    return element;
+  }
+  function field(label, control) {
+    const wrapper = document.createElement("label");
+    wrapper.className = "field";
+    wrapper.append(label, control);
+    return wrapper;
+  }
+  function inputField(label, value, type = "text") {
+    const input = document.createElement("input");
+    input.type = type;
+    input.value = value;
+    if (type === "number") input.step = "any";
+    return [field(label, input), input];
+  }
+  function selectedItem(diagram) {
+    const key = { lane: "lanes", node: "nodes", edge: "edges" }[selected?.kind];
+    return key ? diagram[key].find((item) => item.id === selected.id) : void 0;
+  }
+  function renderMetrics(diagram) {
+    const metrics = measure(diagram);
+    const baseline = diagram.layout.baseline;
+    const hasBaseline = METRICS.every(([key]) => Number.isFinite(baseline?.[key]));
+    const manual = diagram.layout.manual;
+    $("current-metric").textContent = manual || !hasBaseline ? "Current" : "Smart";
+    $("metrics-note").hidden = hasBaseline;
+    $("metrics-note").textContent = hasBaseline ? "" : "Run Auto Layout to generate a comparison.";
+    const rows = METRICS.map(([key, label]) => {
+      const row = document.createElement("tr");
+      const title = document.createElement("th");
+      title.scope = "row";
+      title.textContent = label;
+      const naive = document.createElement("td");
+      naive.textContent = hasBaseline ? Math.round(baseline[key]).toLocaleString() : "—";
+      const value = document.createElement("td");
+      const metric = document.createElement("span");
+      metric.className = "metric-value";
+      metric.textContent = Math.round(metrics[key]).toLocaleString();
+      if (hasBaseline && Math.round(metrics[key]) !== Math.round(baseline[key])) {
+        metric.classList.add(metrics[key] < baseline[key] ? "metric-better" : "metric-worse");
+      }
+      value.append(metric);
+      row.append(title, naive, value);
+      return row;
+    });
+    $("metric-rows").replaceChildren(...rows);
+  }
+  function renderInspector(diagram) {
+    const container = $("inspector-content");
+    const item = selectedItem(diagram);
+    if (!item) {
+      const empty = document.createElement("p");
+      empty.className = "inspect-empty";
+      empty.textContent = "Select a node, an edge, or a swimlane header to edit its properties.";
+      container.replaceChildren(empty);
+      return;
+    }
+    const info = document.createElement("p");
+    info.className = "inspect-kind";
+    const lane = diagram.lanes.find(({ id: id2 }) => id2 === item.laneId);
+    const byId = new Map(diagram.nodes.map((node) => [node.id, node]));
+    info.textContent = selected.kind === "node" ? [lane && labelOf(lane), typeof item.type === "string" && item.type].filter(Boolean).join(" · ") : selected.kind === "edge" ? `${labelOf(byId.get(item.source))} → ${labelOf(byId.get(item.target))}` : "Swimlane";
+    const [label, input] = inputField("Label", item.label ?? "");
+    const selection = selected;
+    input.addEventListener("change", () => {
+      input.value = input.value.trim();
+      commit(setLabel(current(), selection, input.value), { inspector: false });
+    });
+    container.replaceChildren(info, label);
+    if (selected.kind === "lane") {
+      const [widthLabel, width] = inputField("Width", item.width, "number");
+      const [heightLabel, height] = inputField("Shared height", item.height, "number");
+      width.addEventListener("change", () => updateSize(width, item.width, (value) => resizeLane(current(), item.id, value)));
+      height.addEventListener("change", () => updateSize(height, item.height, (value) => resizeHeight(current(), value)));
+      const fields = document.createElement("div");
+      fields.className = "field-pair";
+      fields.append(widthLabel, heightLabel);
+      const actions = document.createElement("div");
+      actions.className = "inspect-row";
+      const index = diagram.lanes.indexOf(item);
+      actions.append(
+        button("Move Left", () => commit(reorderLane(current(), item.id, index - 1)), index === 0),
+        button("Move Right", () => commit(reorderLane(current(), item.id, index + 1)), index === diagram.lanes.length - 1)
+      );
+      container.append(fields, actions);
+    }
+    if (selected.kind === "edge") {
+      const actions = document.createElement("div");
+      actions.className = "inspect-row";
+      actions.append(button("Add Waypoint", () => {
+        const changed = addWaypoint(current(), item.id);
+        const route = changed.edges.find(({ id: id2 }) => id2 === item.id).route;
+        selected = { ...selection, waypoint: route.findIndex((point) => !item.route.includes(point)) };
+        commit(changed);
+      }), button("Remove Waypoint", () => deleteSelection(), selected.waypoint === void 0));
+      const help = document.createElement("p");
+      help.className = "metrics-note";
+      help.textContent = "Drag circles to move waypoints or squares to move segments.";
+      container.append(actions, help);
+    }
+  }
+  function updateSize(input, original, resize) {
+    if (!Number.isFinite(input.valueAsNumber) || !commit(resize(input.valueAsNumber))) input.value = original;
+  }
+  function paint(diagram = current()) {
+    draw(drawing, diagram, selected, connecting);
+    $("canvas-mode").hidden = !connecting;
+    viewport.classList.toggle("is-connecting", Boolean(connecting));
+    $("canvas-mode").textContent = connecting?.source ? "Choose the target node · Esc to cancel" : "Choose the source node · Esc to cancel";
+  }
+  function render({ inspector = true } = {}) {
+    const diagram = current();
+    if (selected && !selectedItem(diagram)) selected = null;
+    $("diagram-heading").textContent = diagram.title || "Untitled diagram";
+    $("diagram-counts").textContent = [
+      plural(diagram.lanes.length, "swimlane"),
+      plural(diagram.nodes.length, "node"),
+      plural(diagram.edges.length, "edge")
+    ].join(" · ");
+    $("undo").disabled = !history.past.length;
+    $("redo").disabled = !history.future.length;
+    $("delete").disabled = !selected || selected.kind === "lane";
+    $("add-edge").disabled = !diagram.nodes.length;
+    $("add-edge").setAttribute("aria-pressed", Boolean(connecting));
+    setIndicator();
+    paint();
+    renderMetrics(diagram);
+    if (inspector) renderInspector(diagram);
+  }
+  function setSelection(selection) {
+    selected = selection;
+    $("delete").disabled = !selection || selection.kind === "lane";
+    $("add-edge").setAttribute("aria-pressed", Boolean(connecting));
+    paint();
+    renderInspector(current());
+  }
+  function commit(diagram, options) {
+    if (!history.commit(diagram)) return false;
+    status();
+    render(options);
+    return true;
+  }
+  function replace(diagram, options = {}) {
+    history.reset(diagram);
+    savedId = options.savedId ?? null;
+    cleanDiagram = diagram;
+    exampleActive = Boolean(options.example);
+    selected = null;
+    connecting = null;
+    render();
+    fit();
+  }
+  function allowedToReplace() {
+    return !isDirty() || window.confirm("Discard your unsaved changes?");
+  }
+  function updateView() {
+    drawing.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.scale})`);
+    $("zoom-level").textContent = `${Math.round(view.scale * 100)}%`;
+  }
+  function fit() {
+    const bounds = contentBounds(current());
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.min(1.25, (width - 36) / bounds.width, (height - 28) / bounds.height);
+    view = {
+      scale,
+      x: (width - bounds.width * scale) / 2 - bounds.x * scale,
+      y: (height - bounds.height * scale) / 2 - bounds.y * scale
+    };
+    viewAdjusted = false;
+    updateView();
+  }
+  function zoom(multiple, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+    const scale = clamp(view.scale * multiple, Math.min(0.025, view.scale), 4);
+    view = { scale, x: x - (x - view.x) * scale / view.scale, y: y - (y - view.y) * scale / view.scale };
+    viewAdjusted = true;
+    updateView();
+  }
+  function showDialog(title, contents, submitLabel, onSubmit) {
+    $("dialog-title").textContent = title;
+    $("dialog-content").replaceChildren(...contents);
+    $("dialog-error").textContent = "";
+    $("dialog-submit").hidden = !submitLabel;
+    $("dialog-submit").textContent = submitLabel ?? "";
+    submitDialog = onSubmit;
+    dialog.showModal();
+  }
+  function promptLabel(title, initialValue, onSubmit) {
+    const [label, input] = inputField("Name", initialValue);
+    input.required = true;
+    input.setAttribute("autofocus", "");
+    showDialog(title, [label], "Create", () => {
+      if (!input.value.trim()) throw new Error("Enter a name.");
+      onSubmit(input.value.trim());
+    });
+    input.select();
+  }
+  function loadExample(id2) {
+    operation++;
+    status("Loading example…");
+    try {
+      const example = embeddedExamples[id2];
+      if (!example) throw new Error("The example could not be found.");
+      const diagram = importDiagram(JSON.stringify(example), optimizeLayout);
+      replace(diagram, { example: true });
+      status();
+    } catch (error) {
+      status(error.message, true);
+    }
+  }
+  function showExamples() {
+    const list = document.createElement("div");
+    list.className = "choice-list";
+    for (const [id2, title, details] of EXAMPLES) {
+      const choice = button(title, () => {
+        dialog.close();
+        if (allowedToReplace()) loadExample(id2);
+      });
+      const description = document.createElement("small");
+      description.textContent = details;
+      choice.append(description);
+      list.append(choice);
+    }
+    showDialog("Load Example", [list]);
+  }
+  function showSaved() {
+    try {
+      const entries = repository.list();
+      const list = document.createElement("div");
+      list.className = "choice-list";
+      for (const entry of entries) {
+        const choice = button(entry.title || "Untitled diagram", () => {
+          dialog.close();
+          if (!allowedToReplace()) return;
+          try {
+            operation++;
+            replace(repository.open(entry.id), { savedId: entry.id });
+            status("Opened saved diagram.");
+          } catch (error) {
+            status(error.message, true);
+          }
+        });
+        const time = document.createElement("small");
+        time.textContent = new Date(entry.savedAt).toLocaleString();
+        choice.append(time);
+        list.append(choice);
+      }
+      if (!entries.length) list.textContent = "Saved diagrams will appear here.";
+      const contents = [list];
+      if (!storage.persistent) {
+        const notice = document.createElement("p");
+        notice.className = "side-description";
+        notice.textContent = SESSION_STORAGE_NOTICE;
+        contents.unshift(notice);
+        setIndicator();
+      }
+      showDialog("Open Saved Diagram", contents);
+    } catch (error) {
+      status(`Unable to open local storage. ${error.message}`, true);
+    }
+  }
+  function save() {
+    try {
+      savedId = repository.save(savedId, current());
+      cleanDiagram = current();
+      setIndicator();
+      status(storage.persistent ? "Diagram saved in this browser." : SESSION_STORAGE_NOTICE);
+    } catch (error) {
+      status(`Unable to save the diagram. ${error.message}`, true);
+    }
+  }
+  function download() {
+    try {
+      const name = current().title.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "diagram";
+      const url = URL.createObjectURL(new Blob([exportDiagram(current())], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${name}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      status("Diagram exported.");
+    } catch (error) {
+      status(error.message, true);
+    }
+  }
+  function autoLayout() {
+    if (current().layout.manual && !window.confirm("Replace the manual arrangement with an automatic layout?")) return;
+    connecting = null;
+    selected = null;
+    try {
+      commit(optimizeLayout(current()).diagram);
+      fit();
+      status("Automatic layout applied.");
+    } catch (error) {
+      status(`Unable to arrange this diagram. ${error.message}`, true);
+    }
+  }
+  function newNode() {
+    const diagram = current();
+    const item = selectedItem(diagram);
+    const select = document.createElement("select");
+    for (const lane of diagram.lanes) select.add(new Option(labelOf(lane), lane.id));
+    select.value = selected?.kind === "lane" ? item.id : item?.laneId ?? diagram.lanes[0].id;
+    const [label, input] = inputField("Label", "New activity");
+    input.required = true;
+    input.setAttribute("autofocus", "");
+    showDialog("Add Node", [label, field("Swimlane", select)], "Add Node", () => {
+      if (!input.value.trim()) throw new Error("Enter a label.");
+      const result = addNode(current(), select.value, input.value.trim());
+      connecting = null;
+      selected = { kind: "node", id: result.id };
+      commit(result.diagram);
+      revealSelectedNode();
+    });
+    input.select();
+  }
+  function revealSelectedNode() {
+    const node = selectedItem(current());
+    const x = view.x + (node.x + node.width / 2) * view.scale;
+    const y = view.y + (node.y + node.height / 2) * view.scale;
+    if (x > 15 && x < viewport.clientWidth - 15 && y > 15 && y < viewport.clientHeight - 15) return;
+    view.x += viewport.clientWidth / 2 - x;
+    view.y += viewport.clientHeight / 2 - y;
+    viewAdjusted = true;
+    updateView();
+  }
+  function deleteSelection() {
+    if (!selected) return;
+    if (selected.waypoint !== void 0) {
+      const { id: id2, waypoint } = selected;
+      selected = { kind: "edge", id: id2 };
+      commit(removeWaypoint(current(), id2, waypoint));
+      return;
+    }
+    const next = removeSelection(current(), selected);
+    if (next !== current()) {
+      selected = null;
+      connecting = null;
+      commit(next);
+    }
+  }
+  function historyStep(direction) {
+    connecting = null;
+    if (selected?.waypoint !== void 0) selected = { kind: "edge", id: selected.id };
+    history[direction]();
+    status();
+    render();
+  }
+  function beginConnection() {
+    if (connecting) {
+      connecting = null;
+    } else {
+      connecting = { source: selected?.kind === "node" ? selected.id : null };
+    }
+    setSelection(selected);
+  }
+  function connectNode(id2) {
+    if (!connecting.source) {
+      connecting = { source: id2 };
+      setSelection({ kind: "node", id: id2 });
+      return;
+    }
+    const result = addEdge(current(), connecting.source, id2);
+    connecting = null;
+    selected = { kind: "edge", id: result.id };
+    commit(result.diagram);
+  }
+  function pointerDown(event) {
+    if (gesture || event.button !== 0 && event.button !== 1) return;
+    const control = event.button === 1 ? null : event.target.closest("[data-kind]");
+    const { kind = "pan", id: id2, index } = control?.dataset ?? {};
+    viewport.focus({ preventScroll: true });
+    if (connecting && kind === "node") {
+      event.preventDefault();
+      connectNode(id2);
+      return;
+    }
+    if (kind === "edge") {
+      setSelection({ kind, id: id2 });
+      return;
+    }
+    if (kind === "pan" && event.button === 0 && !connecting) setSelection(null);
+    if (["node", "lane", "resize"].includes(kind)) setSelection({ kind: kind === "node" ? "node" : "lane", id: id2 });
+    if (["waypoint", "segment"].includes(kind)) setSelection({ kind: "edge", id: id2, ...kind === "waypoint" ? { waypoint: +index } : {} });
+    gesture = {
+      pointerId: event.pointerId,
+      kind,
+      id: id2,
+      index: index === void 0 ? null : Number(index),
+      clientX: event.clientX,
+      clientY: event.clientY,
+      view: { ...view },
+      base: current(),
+      preview: current(),
+      active: false
+    };
+    viewport.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+  function pointerMove(event) {
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (event.pointerType === "mouse" && !event.buttons) {
+      pointerEnd(event, true);
+      return;
+    }
+    const { kind, id: id2, base, index } = gesture;
+    const screenX = event.clientX - gesture.clientX;
+    const screenY = event.clientY - gesture.clientY;
+    if (!gesture.active && Math.hypot(screenX, screenY) < 3) return;
+    gesture.active = true;
+    viewport.classList.add("is-dragging");
+    const dx = screenX / view.scale;
+    const dy = screenY / view.scale;
+    let next = base;
+    if (kind === "pan") {
+      view.x = gesture.view.x + screenX;
+      view.y = gesture.view.y + screenY;
+      viewAdjusted = true;
+      updateView();
+      return;
+    }
+    if (kind === "node") {
+      const node = base.nodes.find((item) => item.id === id2);
+      next = moveNode(base, id2, node.x + dx, node.y + dy);
+    }
+    if (kind === "resize") {
+      const lane = base.lanes.find((item) => item.id === id2);
+      next = resizeLane(base, id2, lane.width + dx);
+    }
+    if (kind === "lane") {
+      const from = base.lanes.findIndex((lane2) => lane2.id === id2);
+      const lane = base.lanes[from];
+      const center2 = lane.x + lane.width / 2 + dx;
+      let to = from;
+      while (to > 0 && center2 < base.lanes[to - 1].x + base.lanes[to - 1].width / 2) to--;
+      while (to < base.lanes.length - 1 && center2 > base.lanes[to + 1].x + base.lanes[to + 1].width / 2) to++;
+      next = reorderLane(base, id2, to);
+    }
+    if (kind === "waypoint" || kind === "segment") {
+      const route = base.edges.find((edge) => edge.id === id2).route;
+      const a = route[index];
+      if (kind === "waypoint") next = moveWaypoint(base, id2, index, { x: a.x + dx, y: a.y + dy });
+      else {
+        const b = route[index + 1];
+        next = moveSegment(base, id2, index, b.y === a.y ? 0 : dx, b.x === a.x ? 0 : dy);
+      }
+    }
+    gesture.preview = next;
+    paint(next);
+  }
+  function pointerEnd(event, canceled) {
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const { kind, preview } = gesture;
+    gesture = null;
+    viewport.classList.remove("is-dragging");
+    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+    if (kind !== "pan" && (canceled || !commit(preview))) paint();
+  }
+  function bind() {
+    $("new").onclick = () => {
+      if (allowedToReplace()) promptLabel("New Diagram", "Untitled diagram", (title) => {
+        operation++;
+        replace(blankDiagram(title));
+        status();
+      });
+    };
+    $("open").onclick = showSaved;
+    $("examples").onclick = showExamples;
+    $("import").onclick = () => $("file-input").click();
+    $("save").onclick = save;
+    $("export").onclick = download;
+    $("auto-layout").onclick = autoLayout;
+    $("add-node").onclick = newNode;
+    $("add-edge").onclick = beginConnection;
+    $("add-lane").onclick = () => promptLabel("Add Swimlane", "New swimlane", (label) => {
+      const result = addLane(current(), label);
+      selected = { kind: "lane", id: result.id };
+      commit(result.diagram);
+      fit();
+    });
+    $("delete").onclick = deleteSelection;
+    $("undo").onclick = () => historyStep("undo");
+    $("redo").onclick = () => historyStep("redo");
+    $("zoom-in").onclick = () => zoom(1.2);
+    $("zoom-out").onclick = () => zoom(1 / 1.2);
+    $("fit").onclick = fit;
+    $("dialog-close").onclick = $("dialog-cancel").onclick = () => dialog.close();
+    $("dialog-form").onsubmit = (event) => {
+      event.preventDefault();
+      try {
+        submitDialog?.();
+        dialog.close();
+      } catch (error) {
+        $("dialog-error").textContent = error.message;
+      }
+    };
+    $("file-input").onchange = async (event) => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const initial = current();
+        const token = ++operation;
+        const diagram = importDiagram(await file.text(), optimizeLayout);
+        if (current() !== initial || token !== operation || !allowedToReplace()) return;
+        replace(diagram);
+        status(`Imported ${file.name}.`);
+      } catch (error) {
+        status(`Import failed. ${error.message}`, true);
+      }
+    };
+    viewport.addEventListener("pointerdown", pointerDown);
+    window.addEventListener("pointermove", pointerMove);
+    window.addEventListener("pointerup", (event) => pointerEnd(event, false));
+    window.addEventListener("pointercancel", (event) => pointerEnd(event, true));
+    window.addEventListener("blur", () => {
+      if (gesture) pointerEnd({ pointerId: gesture.pointerId }, true);
+    });
+    viewport.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoom(Math.exp(-clamp(event.deltaY, -150, 150) * 4e-3), event.clientX - rect.left, event.clientY - rect.top);
+    }, { passive: false });
+    new ResizeObserver(() => {
+      if (!viewAdjusted && !gesture) fit();
+    }).observe(viewport);
+    window.addEventListener("beforeunload", (event) => {
+      if (!isDirty() && !storage.hasSessionSaves) return;
+      event.preventDefault();
+      event.returnValue = true;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (dialog.open || event.target.matches("input, select, textarea") || gesture) return;
+      const modifier = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+      if (modifier && key === "s") {
+        event.preventDefault();
+        save();
+      }
+      if (modifier && (key === "z" || key === "y")) {
+        event.preventDefault();
+        historyStep(key === "y" || event.shiftKey ? "redo" : "undo");
+      }
+      if (key === "delete" || key === "backspace") {
+        event.preventDefault();
+        deleteSelection();
+      }
+      if (key === "escape") {
+        connecting = null;
+        setSelection(null);
+      }
+    });
+  }
+  addIcons(document);
+  render();
+  fit();
+  var recent;
+  try {
+    recent = repository.last();
+  } catch {
+    storage = new StandaloneStorage();
+    repository = new DiagramStorage(storage);
+  }
+  if (recent) replace(recent.diagram, { savedId: recent.id });
+  else loadExample("fulfillment");
+  if (!storage.persistent) status(SESSION_STORAGE_NOTICE);
+  bind();
+})();
+  </script>
+</body>
+</html>
