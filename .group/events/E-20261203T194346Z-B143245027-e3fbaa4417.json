@@ -1,0 +1,40 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T194346Z-B143245027-e3fbaa4417",
+  "event_type": "change_published",
+  "group_id": "P",
+  "person_id": "B143245027",
+  "created_at": "2026-12-03T19:43:46.562634Z",
+  "related_events": [],
+  "change_id": "C-B143245027-b2d68a485a",
+  "branch": "people/B143245027/work",
+  "commit": "a3d6d6b57b6a2f335bc3ff6d105f0633473158dc",
+  "summary": "比較兩版活動圖排版並附上重現腳本",
+  "base_commit": "c9c823942739d9dd498691a4ed03bc8cb575982d",
+  "files_changed": [
+    "comparison.md",
+    "tests/compare-versions.mjs"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"--test\"]"
+  ],
+  "known_issues": [],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ node creation, movement, deletion and attached edges keep stable IDs (2.8466ms)\n✔ resizing and reordering lanes preserve local node coordinates and edge anchors (0.5022ms)\n✔ segment changes preserve endpoints and keep explicit waypoints removable (0.2778ms)\n✔ undo and redo restore exact previous arrangements and discard a branched redo (0.2368ms)\n✔ save, open, and JSON round trip retain manual routes, dimensions and metadata exactly (3.9399ms)\n✔ layout-less graph imports invoke layout once and preserve semantics (28.2194ms)\n✔ saving and reopening a manually edited stress layout restores exact positions and route points (487.3197ms)\n✔ malformed and partial diagrams surface validation errors (0.9324ms)\n✔ sequence: validity, topology, membership, routing and determinism (11.8775ms)\n✔ branch: validity, topology, membership, routing and determinism (15.921ms)\n✔ parallel: validity, topology, membership, routing and determinism (19.9186ms)\n✔ loop: validity, topology, membership, routing and determinism (10.4781ms)\n✔ fulfillment: validity, topology, membership, routing and determinism (20.4042ms)\n✔ incident: validity, topology, membership, routing and determinism (71.908ms)\n✔ five stress fixtures cover the intended graph sizes and control-flow structures (3.4741ms)\n✔ cargo-diversion.json: layout improves crossings and preserves directed swimlane topology (545.2805ms)\n✔ emergency-coordination.json: layout improves crossings and preserves directed swimlane topology (1800.4322ms)\n✔ lab-sample.json: layout improves crossings and preserves directed swimlane topology (106.5854ms)\n✔ payment-recovery.json: layout improves crossings and preserves directed swimlane topology (705.3314ms)\n✔ service-provisioning.json: layout improves crossings and preserves directed swimlane topology (1318.4612ms)\n✔ entry-based cycle breaking retains the forward payment branches and excludes the actual returns (1.1751ms)\n✔ refinement eliminates the service crossings and reduces remaining emergency crossings (1550.2578ms)\n✔ connected lane order improves on the unfavorable fulfillment input (6.8619ms)\n✔ parallel and incident examples have fewer crossings after optimization (28.4565ms)\n✔ feedback edges preserve original source and target including the self-loop (1.9237ms)\n✔ large custom dimensions, multiple components and empty lanes are supported (2.0401ms)\n✔ crossings distinguish transverse intersections from shared runs and touches (0.2047ms)\n✔ orthogonal interaction scoring matches general crossings and counts shared runs (0.2291ms)\n✔ metrics count overlaps, distinct obstructed edges, length, and true bends (0.1064ms)\nℹ tests 29\nℹ suites 0\nℹ pass 29\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6352.0124\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
