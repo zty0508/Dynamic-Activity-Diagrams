@@ -7,10 +7,11 @@
 | 本機路徑 | `C:\Users\ichit\Desktop\Dynamic-Activity-Diagrams` | `C:\Users\ichit\Desktop\dynamic-activity-diagram` |
 | `origin`（fetch / push） | `https://github.com/zty0508/Dynamic-Activity-Diagrams.git` | `https://github.com/Chris951006/dynamic-activity-diagram.git` |
 | 分支 | `people/B143245027/work` | `people/B143245027/work` |
-| `HEAD` | `b39622b2b077a43f9b16910b7d4140038cb3b4bc` | `ad648901cf5b87274b6877037e298efa91fbc980` |
+| 量測基準提交 | `b39622b2b077a43f9b16910b7d4140038cb3b4bc` | `ad648901cf5b87274b6877037e298efa91fbc980` |
+| 含重現腳本的提交 | `a3d6d6b57b6a2f335bc3ff6d105f0633473158dc` | 不適用；腳本放在 A |
 | 比較前 `git status --short` | 無輸出，乾淨 | `?? compare_layout.py`、`?? result_branch.json`、`?? result_loop.json`、`?? result_parallel.json` |
 
-依 [assignment.md](./assignment.md)，本次作業是 P 組 Dynamic Activity Diagrams；該檔沒有更細的驗收條件。B 的四個未追蹤檔案不是本次的程式來源或數據來源。兩版被測的程式檔均無未提交改動。這份報告與可重跑腳本是比較開始後在 A 新增的檔案，尚未提交或發布。
+依 [assignment.md](./assignment.md)，本次作業是 P 組 Dynamic Activity Diagrams；該檔沒有更細的驗收條件。B 的四個未追蹤檔案不是本次的程式來源或數據來源。兩版被測的程式檔均無未提交改動。`git diff --quiet b39622b a3d6d6b -- src examples` 的結束碼為 0，確認 A 的排版原始碼與所有範例在量測基準提交和含腳本提交之間沒有差異。
 
 ## 相同輸入與量測方式
 
@@ -39,8 +40,8 @@ B 的 Python 排版器 `src/layout_engine.py` 及其 `tests/test_layout.py` **�
 
 ## 重現步驟
 
-1. 在 PowerShell 確認 A 與 B 的 `HEAD` 和 `git status --short`。B 若因 Git 擁有權檢查失敗，可對單次讀取命令加 `git -c safe.directory="C:\Users\ichit\Desktop\dynamic-activity-diagram" -C "C:\Users\ichit\Desktop\dynamic-activity-diagram" ...`，不需改全域設定。
-2. 切到 A 根目錄，執行 `node tests/compare-versions.mjs "C:\Users\ichit\Desktop\dynamic-activity-diagram"`。此腳本讀取 B 的已追蹤網頁原始碼，不寫入 B；每個案例輸出一行 JSON，含幾何指標、時間和迴圈路徑。
+1. 在 PowerShell 使用 A 的 `a3d6d6b57b6a2f335bc3ff6d105f0633473158dc`（含重現腳本）及 B 的 `ad648901cf5b87274b6877037e298efa91fbc980`，確認各自的 `HEAD` 和 `git status --short`。A 的量測基準是 `b39622b2b077a43f9b16910b7d4140038cb3b4bc`；該提交和 `a3d6d6b` 的 `src/`、`examples/` 沒有差異。B 若因 Git 擁有權檢查失敗，可對單次讀取命令加 `git -c safe.directory="C:\Users\ichit\Desktop\dynamic-activity-diagram" -C "C:\Users\ichit\Desktop\dynamic-activity-diagram" ...`，不需改全域設定。
+2. 切到含腳本的 A 根目錄，執行 `node tests/compare-versions.mjs "C:\Users\ichit\Desktop\dynamic-activity-diagram"`。此腳本讀取 B 的已追蹤網頁原始碼，不寫入 B；每個案例輸出一行 JSON，含幾何指標、時間和迴圈路徑。
 3. 在 A 根目錄執行 `npm.cmd test`。PowerShell 可能擋住 `npm.ps1`；用 `npm.cmd` 即可。
 4. 若要驗證 B 的 Python 測試，須先在可執行其 Python 的環境中執行 `.venv\Scripts\python.exe -B -m unittest discover -s tests -v`，並另行回報結果；該項不在本次已驗證範圍。
 
@@ -51,5 +52,3 @@ B 的 Python 排版器 `src/layout_engine.py` 及其 `tests/test_layout.py` **�
 目前建議保留 A 的排版與路由作為共同 repo 的主實作。A 在這三例沒有交叉，迴圈能正確繞開自身節點；分支和平行例在各自預設尺寸下也產生較短路線。B 的網頁排版／路由呼叫時間較短，值得作為後續效能優化的參考，但現階段不宜整套替換 A。
 
 若要採用 B 的具體做法，先修正其 `web/router.js` 對自我迴圈的判斷與繞線，讓路徑不進入自身節點，再用相同量測腳本檢查三例的交叉、穿越與拓樸。之後可針對 B 較快的分層及路由候選方法做局部移植，並以 A 的 29 項測試與同尺寸圖形比較作為門檻。B 的 Python 排版器需在可執行環境補測，不能以網頁結果代替其驗證。
-
-本報告先交使用者審閱；尚未執行 `groupctl` 發布或 Git 推送。
